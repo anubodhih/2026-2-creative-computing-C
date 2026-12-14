@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070706" />
+  <title>숨이 피었습니다</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="libs/p5.min.js"></script>
+  <script src="libs/ml5.min.js"></script>
+</head>
+<body>
+  <div id="game" aria-hidden="true"></div>
+
+  <!-- 화면 전체에 깔리는 분위기 오버레이 -->
+  <div id="breathVignette" class="vignette" aria-hidden="true"></div>
+  <div id="dangerVignette" class="vignette danger-vignette" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+
+  <!-- 게임 중 HUD: 점수나 버튼 없이 시선을 방해하지 않도록 구성 -->
+  <div id="hud" class="hud is-hidden">
+    <header class="topbar">
+      <div class="brand">
+        <p class="eyebrow">1인칭 귀신 회피</p>
+        <h1>숨이 피었습니다</h1>
+      </div>
+
+      <div class="objective-card">
+        <p class="eyebrow">지금 할 일</p>
+        <p id="objectiveText">부적 조각을 찾아 출구로 돌아가세요.</p>
+        <div class="objective-meta">
+          <span id="amuletState">부적 조각 0 / 1</span>
+          <span class="ai-mark">ml5 · GHOST SONG</span>
+        </div>
+        <div id="amuletTracker" class="amulet-tracker">
+          <span id="compassArrow" class="compass-arrow">↑</span>
+          <span>
+            <small id="compassLabel">부적의 기척</small>
+            <strong id="compassText">아직 멀다</strong>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <div id="phaseBadge" class="phase-badge singing">
+      <span id="phaseDot" class="phase-dot"></span>
+      <span>
+        <strong id="phaseLabel">귀신의 노래</strong>
+        <small id="phaseDetail">움직여도 좋습니다 · 호흡 회복</small>
+      </span>
+      <span id="phaseTimer" class="phase-timer" aria-hidden="true"></span>
+    </div>
+
+    <div id="warningBanner" class="warning-banner" role="status">
+      <span class="warning-line"></span>
+      <span>
+        <strong>노래가 멈춥니다</strong>
+        <small>숨을 참을 준비하세요</small>
+      </span>
+      <span class="warning-line"></span>
+    </div>
+
+    <div class="reticle" aria-hidden="true"><span></span></div>
+
+    <div id="dangerIndicator" class="danger-indicator">
+      <span id="dangerArrow" class="danger-arrow">‹</span>
+      <span>
+        <small>귀신의 발소리</small>
+        <strong><span id="dangerDir">왼쪽</span> · <span id="dangerDist">7</span> 걸음</strong>
+      </span>
+      <span id="dangerArrow2" class="danger-arrow">›</span>
+    </div>
+
+    <div class="bottom-hud">
+      <div id="breathPanel" class="breath-panel">
+        <div class="breath-head">
+          <span>
+            <span class="breath-label">호흡</span>
+            <span id="breathStatus" class="breath-status">노래가 덮어 주는 동안 숨을 고르세요</span>
+          </span>
+          <span id="breathValue" class="breath-value">100</span>
+        </div>
+        <div class="breath-track">
+          <div id="breathFill" class="breath-fill"></div>
+          <span class="breath-tick tick-1"></span>
+          <span class="breath-tick tick-2"></span>
+          <span class="breath-tick tick-3"></span>
+        </div>
+        <div class="breath-foot">
+          <span class="keycap">SPACE</span>
+          <span id="holdHint">누르고 있으면 숨을 참습니다</span>
+        </div>
+      </div>
+
+      <div class="controls-hint">
+        <span><b>↑</b><b>↓</b> 이동</span>
+        <span><b>←</b><b>→</b> 방향</span>
+        <span><b>SPACE</b> 숨 참기</span>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <section id="startScreen" class="screen">
+    <div class="start-panel">
+      <p class="eyebrow">A short first-person horror prototype</p>
+      <div class="title-lockup">
+        <span class="title-thread" aria-hidden="true"></span>
+        <h1>숨이<br />피었습니다</h1>
+      </div>
+      <p class="lead">눈먼 귀신의 노래가 멈추면,<br />당신은 숨을 참아야 합니다.</p>
+
+      <p class="story">
+        폐가 깊은 곳에서 처녀귀신이 콧노래를 부릅니다.
+        그녀는 앞을 보지 못하지만, 발걸음과 숨소리를 또렷하게 듣습니다.
+        손전등을 들고 부적 조각을 찾으세요. 노래가 흐르는 동안에는 마음껏 움직여도 좋습니다.
+        노래가 그치면 잠시 몸을 멈추고 <b>SPACE</b>로 숨을 참으세요.
+      </p>
+
+      <div class="rules">
+        <article>
+          <span class="rule-no">01</span>
+          <h2>부적을 찾을 때</h2>
+          <p>노래가 흐르는 동안 이동과 호흡 회복이 자유롭습니다. 기척을 따라가세요.</p>
+        </article>
+        <article>
+          <span class="rule-no">02</span>
+          <h2>정적이 올 때</h2>
+          <p>발소리와 숨소리가 위험해집니다. 잠깐 SPACE로 숨을 참으세요.</p>
+        </article>
+        <article>
+          <span class="rule-no">03</span>
+          <h2>귀신이 들을 때</h2>
+          <p>소리가 난 곳으로 다가와 주변을 수색합니다. 그 틈에 출구로 가세요.</p>
+        </article>
+      </div>
+
+      <div class="start-actions">
+        <button id="startBtn" class="primary-btn" type="button">
+          <span>폐가로 들어가기</span>
+          <span class="btn-arrow">→</span>
+        </button>
+        <p class="micro-copy">
+          키보드 조작 · 마이크/웹캠 사용 안 함 · 이어폰 권장<br />
+          귀신의 선율은 <b>ml5.js</b>가 빚고, 동요는 낮은 목소리로 읊조립니다.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 승리 / 실패 화면 -->
+  <section id="endScreen" class="screen end-screen is-hidden">
+    <div class="end-panel">
+      <p id="endKicker" class="eyebrow">탈출 성공</p>
+      <h2 id="endTitle">숨을 지켜냈다</h2>
+      <p id="endReason" class="end-reason"></p>
+      <div class="end-stats">
+        <div><span>폐가에 머문 시간</span><b id="endTime">00:00</b></div>
+        <div><span>강제 호흡</span><b id="endGasps">0회</b></div>
+        <div><span>부적 조각</span><b id="endAmulet">0 / 1</b></div>
+      </div>
+      <button id="restartBtn" class="primary-btn" type="button">
+        <span>다시 시작</span>
+        <span class="btn-arrow">↺</span>
+      </button>
+      <p class="micro-copy">노래가 멈추면, 숨을 참아라.</p>
+    </div>
+  </section>
+
+  <script src="sketch.js"></script>
+</body>
+</html>
