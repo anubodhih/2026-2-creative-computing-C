@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1024" />
+  <title>설날 떡국 피하기 — 3분 떡국 대결</title>
+  <link rel="stylesheet" href="style.css?v=24" />
+</head>
+<body>
+  <!-- p5.js / ml5.js는 로컬 lib 폴더에서 불러온다. -->
+  <script src="lib/p5.min.js"></script>
+  <script src="lib/ml5.min.js"></script>
+
+  <!-- 게임 규칙, 몸동작 입력, p5 화면 -->
+  <script src="game.js?v=24"></script>
+  <script src="pose.js?v=24"></script>
+  <script src="sketch.js?v=24"></script>
+
+  <!-- 타이틀 화면 -->
+  <div id="title-screen" class="screen title">
+    <div class="card" data-accent="gold">
+      <p class="eyebrow">설날 아침 · 2인 대결 아케이드</p>
+      <h1>설날 떡국 피하기</h1>
+      <p class="tagline">3분 동안 떡국을 가장 많이 쳐낸 사람이 승리</p>
+
+      <p class="rule">맞으면 <b>나이 +1</b>·<b>이동 둔화</b>, 하트를 다 잃으면 <b>5초 기절</b>. 3분 동안 많이 쳐낸 쪽 승리!</p>
+
+      <div class="controls two">
+        <span class="p1"><b>P1</b> <kbd>A</kbd><kbd>D</kbd> 이동 · <kbd class="wide">Space</kbd> 휘두르기</span>
+        <span class="p2"><b>P2</b> <kbd>←</kbd><kbd>→</kbd> 이동 · <kbd class="wide">↑</kbd> 휘두르기</span>
+      </div>
+
+      <p class="webcam">
+        <span class="dot"></span>
+        웹캠을 허용하면 두 사람 모두 <b>몸을 기울여 이동</b>, <b>손을 들면 휘두르기</b>.
+        거부해도 키보드로 플레이됩니다.
+      </p>
+
+      <button id="start-btn" class="primary" type="button">시작하기</button>
+      <p class="footnote">3분 경기 · 각자 하트 2칸 · 기절 5초 후 복귀</p>
+    </div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div id="result-screen" class="screen result hidden">
+    <div class="card" data-accent="gold">
+      <p class="eyebrow">경기 결과</p>
+      <h2 id="result-title">결말</h2>
+      <div id="result-lines" class="lines"></div>
+      <div id="result-stats" class="stats"></div>
+      <p id="result-time" class="time-note"></p>
+      <button id="restart-btn" class="primary" type="button">다시 하기</button>
+      <p class="footnote">Enter 키로도 다시 시작할 수 있어요</p>
+    </div>
+  </div>
+</body>
+</html>

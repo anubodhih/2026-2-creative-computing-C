@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="무궁화 꽃이 피었습니다를 변형한 2인용 로컬 레이스 게임, 준비 완료!">
+  <title>준비 완료! | Ready to Freeze</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+  <script src="sketch.js" defer></script>
+</head>
+<body>
+  <main id="game-root" aria-label="준비 완료! 2인용 레이스 게임">
+    <div id="nickname-layer" class="nickname-layer">
+      <input
+        id="p1-name"
+        class="nickname-input p1"
+        type="text"
+        maxlength="8"
+        placeholder="P1 닉네임"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="플레이어 1 닉네임"
+      >
+      <button id="start-button" class="nickname-start" type="button">게임 시작 · Enter</button>
+      <input
+        id="p2-name"
+        class="nickname-input p2"
+        type="text"
+        maxlength="8"
+        placeholder="P2 닉네임"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="플레이어 2 닉네임"
+      >
+    </div>
+  </main>
+  <noscript>
+    <p class="noscript">이 게임을 플레이하려면 JavaScript를 켜 주세요.</p>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>별주부전 : AI 의관의 판결</title>
+<style>
+:root{--paper:#f2eee5;--ink:#1a2225;--blue:#254e65;--muted:#45555c;--line:#34474d42;--body:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--serif:'Noto Serif KR','AppleMyungjo','Batang',serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 5%,#fffaf0,var(--paper) 70%);color:var(--ink);font:16px/1.5 var(--body);word-break:keep-all}
+#ink{position:fixed;inset:0;pointer-events:none;z-index:-1}#ink canvas{display:block}body{isolation:isolate}
+.sheet{width:min(860px,calc(100% - 38px));margin:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:clamp(16px,4vh,42px) 0 16px}
+.mast,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:.8rem;letter-spacing:.07em}.mast{padding-bottom:12px;border-bottom:1px solid var(--line)}.mast b{color:var(--blue)}
+main{flex:1;display:grid;align-items:center;padding:clamp(18px,4vh,44px) 0;text-align:center}section{animation:appear .32s ease-out}@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){section{animation:none}}
+h1,h2,p{margin:0}h1:focus,h2:focus{outline:none}h1{font:800 clamp(3.4rem,9.7vw,7rem)/1.02 var(--serif);letter-spacing:-.075em}.sub{margin:8px 0 18px;color:var(--blue);font:700 clamp(1.2rem,3vw,1.8rem) var(--serif);letter-spacing:.07em}.lead{font-size:clamp(1rem,2.4vw,1.21rem);line-height:1.7;color:var(--muted)}
+.seal{width:48px;height:48px;margin:0 auto 16px;display:grid;place-content:center;border:3px double var(--blue);border-radius:50%;font:800 1.15rem var(--serif);color:var(--blue)}
+.start,.reset{margin:16px auto 0;font-weight:750;color:var(--blue)}.start{display:inline-block;border-block:1px solid var(--line);padding:7px 30px}.caption{font-size:.83rem;color:var(--muted);margin-top:7px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,20px);margin:clamp(13px,3vh,27px) auto 0;max-width:620px;text-align:left}.player{padding:clamp(9px,2vw,17px);background:#fffcf3d9;border:1px solid var(--line);border-top:2px solid var(--blue)}.player h3{margin:0 0 7px;color:var(--blue);font-size:.84rem;letter-spacing:.08em}.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:clamp(.9rem,2.25vw,1.15rem);font-weight:650}.keys span{white-space:nowrap}kbd{display:inline-grid;place-items:center;min-width:1.65em;height:1.62em;border:1px solid var(--line);border-bottom:2px solid var(--ink);margin-right:.25em;font:700 1em var(--body);background:#faf6eb}.state{margin-top:8px;font-size:.84rem;color:var(--muted)}.locked{font-weight:800;color:var(--blue)}
+.eyebrow{font-size:.83rem;letter-spacing:.13em;font-weight:800;color:var(--blue);margin-bottom:10px}.question{font:800 clamp(1.85rem,6.5vw,3.8rem)/1.27 var(--serif);letter-spacing:-.05em;max-width:18ch;margin:auto;text-wrap:balance}.timebox{margin:16px auto 0;max-width:330px;display:flex;align-items:center;gap:10px;color:var(--blue);font-variant-numeric:tabular-nums}.track{flex:1;height:4px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;background:var(--blue);transform-origin:left}.timebox span{min-width:2.4em;text-align:right}
+.result-title{font:800 clamp(2rem,6.4vw,3.6rem)/1.17 var(--serif);letter-spacing:-.055em;text-wrap:balance}.fate{font-size:clamp(1rem,2.8vw,1.25rem);margin-top:6px;color:var(--blue);font-weight:750}.verdict{font-size:.96rem;color:var(--muted);margin-top:5px}.ending{margin:12px auto 0;max-width:51ch;font-size:clamp(.99rem,2.7vw,1.17rem)}
+.votes{border-collapse:collapse;width:min(100%,490px);margin:13px auto 0;background:#fffcf1c9;font-variant-numeric:tabular-nums}.votes th,.votes td{padding:4px 7px;border-bottom:1px solid var(--line)}.votes thead th{font-size:.8rem;color:var(--blue)}.votes tbody th{font-size:.84rem;font-weight:600}.votes tfoot{font-weight:800}.votes tfoot td,.votes tfoot th{border-bottom:2px solid var(--blue)}
+.prediction{width:min(100%,640px);margin:13px auto 0;padding:10px 12px;border:1px solid var(--line);background:#e4ebedb8;color:var(--blue)}.prediction p+p{margin-top:4px}.prediction strong{font-size:clamp(.92rem,2.5vw,1.12rem)}.preview{font-size:.9rem}.prediction small{display:block;margin-top:4px;color:var(--muted)}.last{margin:13px 0 0;font:800 clamp(1.4rem,4.3vw,2.3rem) var(--serif);letter-spacing:-.03em}.reset{margin-top:5px;font-size:.86rem}footer{border-top:1px solid var(--line);padding-top:9px}footer span:last-child{text-align:right}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+<script defer src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
+</head>
+<body>
+<div id="ink" aria-hidden="true"></div>
+<div class="sheet">
+<header class="mast"><b>별주부전 · 용궁 기록</b><span>두 사람 · 한 키보드</span></header>
+<main id="screen"><noscript>이 게임을 하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript></main>
+<footer><span>용궁 AI 의관실</span><span>카메라 · 마이크 사용 없음</span></footer>
+</div>
+<script>
+'use strict';
+(() => {
+  // 질문별 특징은 작가가 붙인 수치다. 투표 판결에는 사용하지 않는다.
+  // x: 개인보다 공동체를 보는 정도, y: 현재보다 미래를 보는 정도 (0~1).
+  const questions = [
+    ['용왕과 토끼 중 누구를 살릴까요?', .50, .50],
+    ['더 오래 살 수 있는 쪽은?', .10, .95],
+    ['더 많은 사람에게 필요한 쪽은?', .95, .75],
+    ['이미 많이 가진 쪽은?', .55, .05],
+    ['스스로 이곳을 떠날 자유가 더 필요한 쪽은?', .05, .30],
+    ['한 번 더 기회를 주고 싶은 쪽은?', .25, .65]
+  ];
+  const nextQuestion = ['내일 더 큰 변화를 만들 수 있는 쪽은?', .70, .90];
+  const names = ['용왕','토끼'];
+  const players = ['왼쪽 사람','오른쪽 사람'];
+  const keys = [['KeyA','KeyS'],['KeyK','KeyL']];
+  const efficiency = [90, 60];
+  const ROUND_MS = 23000, SEAL_MS = 330, LEARN_MS = 9500, REVEAL_MS = 2000;
+  const screen = document.getElementById('screen');
+  let phase, round, history, ends, timer, generation = 0;
+
+  function show(html, focusId) {
+    screen.innerHTML = html;
+    document.getElementById(focusId)?.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+
+  function playerCards(withStatus) {
+    return `<div class="players">${players.map((name, i) => `
+      <div class="player"><h3>${name}</h3><div class="keys">
+      ${keys[i].map((code, j) => `<span><kbd>${code.slice(-1)}</kbd>${names[j]}</span>`).join('')}</div>
+      ${withStatus ? `<p class="state" id="state${i}" role="status">응답 대기 중</p>` : ''}</div>`).join('')}</div>`;
+  }
+
+  function intro() {
+    clearInterval(timer);
+    generation++;
+    phase = 'intro';
+    history = questions.map(() => [null, null]);
+    show(`<section><div class="seal" aria-hidden="true">判</div>
+      <p class="eyebrow">전래 설화의 다른 결말</p><h1 id="introTitle" tabindex="-1">별주부전</h1>
+      <p class="sub">AI 의관의 판결</p>
+      <p class="lead">용궁의 생명 유지 장치가 단 한 자리만 남겼습니다.<br>AI 의관이 두 사람에게 여섯 번 묻습니다.</p>
+      ${playerCards(false)}<p class="start">아무 키나 눌러 시작</p>
+      <p class="caption">문항당 23초 · 미응답은 기권 · 답은 마지막 집계까지 비공개</p></section>`, 'introTitle');
+  }
+
+  function startRound() {
+    phase = 'question';
+    show(`<section><p class="eyebrow">AI 의관의 질문 · ${String(round+1).padStart(2,'0')} / 06</p>
+      <h2 id="question" tabindex="-1" class="question">“${questions[round][0]}”</h2>
+      <div class="timebox"><div class="track" aria-hidden="true"><i id="timeFill"></i></div><span id="seconds">23초</span></div>
+      ${playerCards(true)}<p class="caption">한 번만 입력할 수 있으며, 화면에는 응답 여부만 표시됩니다.</p></section>`, 'question');
+    ends = performance.now() + ROUND_MS;
+    clearInterval(timer);
+    timer = setInterval(tick, 45);
+    tick();
+  }
+
+  function tick() {
+    if (phase !== 'question') return;
+    const remaining = Math.max(0, ends - performance.now());
+    if (!remaining) { finishRound(); return; }
+    document.getElementById('seconds').textContent = Math.ceil(remaining/1000) + '초';
+    document.getElementById('timeFill').style.transform = `scaleX(${remaining/ROUND_MS})`;
+  }
+
+  function finishRound() {
+    if (phase !== 'question') return;
+    clearInterval(timer);
+    phase = 'sealed';
+    history[round].forEach((vote,i) => {
+      if (vote === null) document.getElementById('state'+i).textContent = '시간 초과 · 기권';
+    });
+    setTimeout(() => {
+      if (++round < questions.length) startRound();
+      else showResult();
+    }, SEAL_MS);
+  }
+
+  function tally(ballots) {
+    const counts = [[0,0,0],[0,0,0]];
+    for (const pair of ballots) pair.forEach((vote,i) => counts[i][vote ?? 2]++);
+    const totals = counts[0].map((v,i) => v+counts[1][i]);
+    const tied = totals[0] === totals[1];
+    const winner = tied ? (efficiency[0] > efficiency[1] ? 0 : 1) : (totals[0] > totals[1] ? 0 : 1);
+    return {counts, totals, tied, winner};
+  }
+
+  function cells(row) { return row.map((v,i) => `<td>${v}${i < 2 ? '표' : '회'}</td>`).join(''); }
+
+  function showResult() {
+    phase = 'result';
+    const token = generation;
+    const {counts,totals,tied,winner} = tally(history);
+    const ending = [
+      '용왕이 눈을 뜨자 용궁에 다시 불이 켜졌습니다. 토끼의 발자국은 물에 지워졌고, 기록에는 ‘효율 개선’이라는 말만 남았습니다.',
+      '토끼는 물 밖에서 첫 숨을 들이켰습니다. 용왕이 사라진 자리에서, 용궁 사람들은 다음 날의 일을 스스로 정하기 시작했습니다.'
+    ][winner];
+    show(`<section><p class="eyebrow">판결문 · 투표 공개</p>
+      <h2 id="resultTitle" tabindex="-1" class="result-title">${tied ? 'AI 의관: “판단 불가”' : names[winner] + ' 생존'}</h2>
+      <p class="fate">살아남은 쪽: ${names[winner]} · 사라진 쪽: ${names[1-winner]}</p>
+      <p class="verdict">${tied ? `동점입니다. 마지막 답이 아니라 용궁이 미리 정한 효율 점수(용왕 ${efficiency[0]}점 · 토끼 ${efficiency[1]}점)로 결정했습니다.` : '두 사람의 표를 합산해 더 많은 표를 받은 쪽을 살렸습니다.'}</p>
+      <table class="votes" aria-label="두 사람의 득표 집계"><thead><tr><th scope="col">투표자</th><th scope="col">용왕</th><th scope="col">토끼</th><th scope="col">기권</th></tr></thead>
+      <tbody>${counts.map((r,i) => `<tr><th scope="row">${players[i]}</th>${cells(r)}</tr>`).join('')}</tbody>
+      <tfoot><tr><th scope="row">합계</th>${cells(totals)}</tr></tfoot></table>
+      <p class="ending">${ending}</p>
+      <div class="prediction" id="prediction" aria-live="polite"><p>AI 의관이 두 사람의 선택을 학습하고 있습니다…</p></div>
+      <p class="last">“이 기준은 누가 정했나요?”</p>
+      <p class="reset">아무 키나 눌러 처음으로</p></section>`, 'resultTitle');
+    learn(token, history);
+  }
+
+  async function learn(token, ballots) {
+    // 회귀: 토끼 0, 용왕 1. 한쪽에만 표가 모였을 때도 두 클래스가 필요 없다.
+    const alive = () => generation === token && phase === 'result';
+    function announce(html) {
+      if (alive()) document.getElementById('prediction').innerHTML = html;
+    }
+    const hasVote = players.map((_,i) => ballots.some(row => row[i] !== null));
+    if (!hasVote.some(Boolean)) {
+      announce('<p>기록된 선택이 없어 다음 답을 예측할 수 없습니다.</p>'); return;
+    }
+    if (!window.ml5?.neuralNetwork) {
+      announce('<p>ml5를 불러오지 못해 예측을 건너뜁니다. 투표 판결은 그대로입니다.</p>'); return;
+    }
+    let nn, expired = false;
+    const deadline = setTimeout(() => {
+      expired = true;
+      announce('<p>학습 시간이 초과되어 예측을 건너뜁니다. 투표 판결은 그대로입니다.</p>');
+    }, LEARN_MS);
+    try {
+      // 작은 데이터셋이라 CPU만 사용한다. 모든 입력값은 이미 0~1 범위다.
+      await window.ml5.setBackend('cpu');
+      if (!alive() || expired) return;
+      nn = window.ml5.neuralNetwork({task:'regression',debug:false,learningRate:.04,hiddenUnits:8,
+        inputs:['player','community','future'], outputs:['choice']});
+      const features = (q,i) => [i,q[1],q[2]];
+      ballots.forEach((row,j) => row.forEach((vote,i) => {
+        if (vote !== null) nn.addData(features(questions[j],i), [vote === 0 ? 1 : 0]);
+      }));
+      // ml5 1.5.1은 옵션 객체만 넘기면 콜백으로 오인하므로 빈 콜백을 함께 넘긴다.
+      await nn.train({epochs:24,batchSize:4,validationSplit:0}, () => {});
+      if (!alive() || expired) return;
+      const guesses = [];
+      for (let i=0; i<players.length; i++) {
+        if (!hasVote[i]) { guesses.push('응답 없음'); continue; }
+        const result = await nn.predict(features(nextQuestion,i));
+        const value = result?.[0]?.value;
+        if (!Number.isFinite(value)) throw new Error('예측값 없음');
+        guesses.push(names[value >= .5 ? 0 : 1]);
+      }
+      if (!alive() || expired) return;
+      clearTimeout(deadline);
+      const message = '<p><strong>AI는 당신의 기준을 학습했습니다. 다음 선택을 예측해 볼까요?</strong></p>';
+      announce(message);
+      setTimeout(() => announce(message + `<p class="preview">“${nextQuestion[0]}”</p>
+        <p class="preview">왼쪽: <b>${guesses[0]}</b> · 오른쪽: <b>${guesses[1]}</b></p>
+        <small>이번 판의 소수 응답과 제작자가 정한 질문 특징으로 낸 추정이며, 판결에는 쓰이지 않습니다.</small>`), REVEAL_MS);
+    } catch (err) {
+      if (!expired) announce('<p>이번 판은 AI 예측을 마치지 못했습니다. 투표 판결은 그대로입니다.</p>');
+      console.warn('ml5 예측:', err);
+    } finally {
+      clearTimeout(deadline);
+      nn?.dispose?.();
+    }
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
+        ['Shift','Control','Meta','Alt','CapsLock','AltGraph','Tab'].includes(e.key)) return;
+    if (phase === 'intro' || phase === 'result') {
+      e.preventDefault();
+      if (phase === 'result') intro(); else { round = 0; startRound(); }
+      return;
+    }
+    if (phase !== 'question') return;
+    // 일부 환경은 e.code를 비워 보낸다. 그때는 e.key로 보완한다.
+    const code = e.code || (e.key.length === 1 ? 'Key' + e.key.toUpperCase() : '');
+    for (let i=0; i<keys.length; i++) {
+      const vote = keys[i].indexOf(code);
+      if (vote < 0) continue;
+      e.preventDefault();
+      if (performance.now() >= ends) { finishRound(); return; }
+      if (history[round][i] !== null) return;
+      history[round][i] = vote;
+      const status = document.getElementById('state'+i);
+      status.textContent = '응답 봉인 완료';
+      status.classList.add('locked');
+      if (history[round].every(v => v !== null)) finishRound();
+      return;
+    }
+  });
+
+  // p5.js 수묵 배경. 종이 입자, 번지는 산등성이, 먹의 붓선은 모두 코드로 그린다.
+  function paint() {
+    if (!window.p5) return;
+    new window.p5(p => {
+      p.setup = () => { const c=p.createCanvas(p.windowWidth,p.windowHeight); c.parent('ink'); p.pixelDensity(1); p.noLoop(); };
+      p.windowResized = () => p.resizeCanvas(p.windowWidth,p.windowHeight);
+      p.draw = () => {
+        const w=p.width,h=p.height;
+        p.clear(); p.randomSeed(41); p.noiseSeed(23); p.noStroke();
+        for(let i=0;i<Math.min(15000,w*h/72);i++) {
+          p.fill(41,36,28,p.random(4,16));
+          p.ellipse(p.random(w),p.random(h),p.random(.4,2),p.random(.4,1.5));
+        }
+        const radius=Math.min(w,h)*.24;
+        const ctx=p.drawingContext;
+        const moon=ctx.createRadialGradient(w*.83,h*.19,1,w*.83,h*.19,Math.max(radius,2));
+        moon.addColorStop(0,'rgba(61,108,134,.19)'); moon.addColorStop(1,'rgba(61,108,134,0)');
+        ctx.fillStyle=moon; ctx.fillRect(0,0,w,h);
+        // 산세는 화면 아래와 좌우에 몰아 가운데 글자 대비를 지킨다.
+        for(let j=0;j<8;j++) {
+          p.fill(j<4?44:41,j<4?68:49,j<4?79:54,13+j*2);
+          p.beginShape(); p.vertex(0,h);
+          for(let k=0;k<=160;k++) {
+            const x=k/160, edge=Math.pow(Math.abs(2*x-1),1.6);
+            const ridge=p.noise(x*9+j*1.7,j*.32)*.42+p.noise(x*40,j)*.08;
+            p.vertex(w*x,h*(.995-j*.005-ridge*(.12+.88*edge)));
+          }
+          p.vertex(w,h); p.endShape(p.CLOSE);
+        }
+        // 왼편에는 굽이치는 용의 몸, 오른편에는 토끼의 귀와 등을 붓선으로 그린다.
+        function brush(x,y,size,paths) {
+          ctx.save(); ctx.translate(x,y); ctx.scale(size,size); ctx.lineCap='round'; ctx.lineJoin='round';
+          for(const [path,width] of paths) {
+            const shape=new Path2D(path);
+            for(let i=0;i<5;i++) {
+              ctx.save(); ctx.translate(p.random(-1.6,1.6),p.random(-1.6,1.6));
+              ctx.strokeStyle=i===0?'rgba(45,83,103,.16)':'rgba(26,36,41,.14)';
+              ctx.lineWidth=width*(1-i*.14); ctx.stroke(shape); ctx.restore();
+            }
+          }
+          ctx.restore();
+        }
+        const s=Math.min(1.8,Math.max(.54,w/900));
+        brush(w*.08,h*.57,s,[
+          ['M-56 152 C-20 108 59 163 62 112 C65 77 -18 99 -12 65 C-7 45 31 48 44 23 Q54 10 74 20 Q81 27 95 23 L92 34 Q85 43 70 41',9],
+          ['M48 19 Q43 3 29 -5 M50 18 Q56 4 65 0 M73 26 L75 26 M79 40 Q111 42 108 56',3],
+          ['M27 89 Q36 68 49 70 M49 70 L55 65 M49 70 L58 72 M6 130 Q-9 143 -12 153',4]
+        ]);
+        brush(w*.9,h*.72,s,[
+          ['M-75 108 Q-62 80 -36 78 Q-34 59 -18 50 C-36 26 -50 5 -41 -3 C-31 -10 -17 17 -8 45 C-11 15 -10 -8 -2 -7 C7 -6 11 27 4 49 Q23 54 27 72 Q20 85 1 87 Q4 101 19 107 L-12 109 Q-39 119 -63 113',7],
+          ['M-71 102 Q-90 89 -86 104 Q-85 113 -73 112 M12 66 L13 66',4]
+        ]);
+      };
+    });
+  }
+  intro();
+  window.addEventListener('DOMContentLoaded', paint, {once:true});
+})();
+</script>
+</body>
+</html>

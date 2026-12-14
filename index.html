@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026-2 창의컴퓨팅II C반 · Final Play</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#f6f4ef; --ink:#1d1c1a; --muted:#6d6a63; --line:#e3dfd6;
+    --card:#ffffff; --accent:#1d1c1a; --chip:#fff3c4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.55}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  header.top{border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px;font-size:14px}
+  .brand{font-weight:800;letter-spacing:.04em}
+  .top .meta{color:var(--muted)}
+
+  .hero{padding:64px 0 40px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .hero h1{font-size:clamp(32px,5vw,52px);line-height:1.15;margin:12px 0 12px;letter-spacing:-.02em}
+  .hero p{margin:0;color:var(--muted);font-size:16px}
+
+  .notice{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;
+    font-size:14px;color:var(--muted);margin-bottom:32px}
+  .notice b{color:var(--ink)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px;padding-bottom:72px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    display:flex;flex-direction:column;transition:transform .15s ease, box-shadow .15s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.08)}
+  .cover{position:relative;display:block;aspect-ratio:16/10;background:#222;overflow:hidden}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .cover .chip{position:absolute;left:12px;top:12px;background:var(--chip);color:#4a3b00;
+    font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .cover.empty{display:flex;align-items:center;justify-content:center;background:#e9e5dc;
+    color:var(--muted);font-weight:700;font-size:15px}
+  .body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+  .no{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+  .body h3{margin:4px 0 8px;font-size:19px;line-height:1.35;letter-spacing:-.01em}
+  .body h3 a{text-decoration:none}
+  .desc{margin:0 0 18px;font-size:14.5px;color:#3d3b37;flex:1}
+  .btns{display:flex;gap:8px}
+  .btn{flex:1;text-align:center;text-decoration:none;font-size:14px;font-weight:700;
+    padding:10px 0;border-radius:10px;border:1px solid var(--ink)}
+  .btn.play{background:var(--accent);color:#fff}
+  .btn.slides{background:#fff}
+  .btn:hover{opacity:.85}
+
+  footer{border-top:1px solid var(--line);padding:24px 0;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand">✳ FINAL PLAY</span>
+    <span class="meta">2026-2 · 창의컴퓨팅II · C반</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="kicker">Creative Computing II / Vibe Coding</div>
+    <h1>2026-2 창의컴퓨팅II C반 · Final Play</h1>
+    <p>서울예술대학교 · 바이브 코딩 기말 결과물</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="notice">
+    썸네일이나 <b>「플레이」</b>를 누르면 새 탭에서 게임이 열립니다.
+    📷 표시가 있는 게임은 <b>카메라 권한</b>이 필요하며, <b>PC 환경</b>을 권장합니다.
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 서울예술대학교 창의컴퓨팅II C반</div>
+</footer>
+
+<script>
+const SLIDE = id => `https://docs.google.com/presentation/d/${id}/preview`;
+const works = [
+  {no:"01", title:"달을 띄우는 법", cam:false, game:false,
+   desc:"널뛰기에서 영감을 받아, 두 사람이 번갈아 발판을 눌러 캐릭터를 띄우는 협동 게임",
+   slide:"1JMO2nn9kGYoJWaeNFjx_NBPjoGHnPdfLtM07Scp4Z94"},
+  {no:"02", title:"준비 완료! (Ready to Freeze)", cam:false,
+   desc:"'무궁화 꽃이 피었습니다'에 바쁜 일상 루틴을 더한 2인 협동 게임. 장소가 바뀔 때마다 맞는 준비물을 챙겨 멈춰야 한다",
+   slide:"1Xq1u8CGKAaZhY-IBd0qQbMM8FaHps7brzjCoroA35Pc"},
+  {no:"03", title:"땅 걸어서 먹기", cam:false,
+   desc:"지도 위를 걸으며 칸을 밟아 땅을 차지하는 3분 2인 대전",
+   slide:"1673UYs3n0xKeyeiuhisHiEkc2xCORoaQkJOTu7XCT7w"},
+  {no:"04", title:"너의 세계로", cam:false,
+   desc:"상대의 취향과 생각을 맞혀야 그 사람의 땅에 들어갈 수 있는 2인 땅따먹기",
+   slide:"1EYv4EorLVY8S-OnYpHjXe9koB9UUsb9oC20dtlvzDnk"},
+  {no:"05", title:"누구를 살리나", cam:false,
+   desc:"AI 의관의 질문에 답하며 용왕과 토끼 중 누구를 살릴지 함께 정하는, 별주부전의 AI 시대 버전",
+   slide:"15M6WwJ2xgSqdBpD6uylcPfwt5dAalhA_nW-QfzhLfWQ"},
+  {no:"06", title:"이름 없는 마을", cam:false,
+   desc:"도깨비의 시선을 피해 사물로 변신하며 잃어버린 이름 조각을 모으는 2인 비대칭 게임",
+   slide:"19ad9g7ISkIUB_iYZlbdxZ5Q6f6_OfPVHapatyr1mGog"},
+  {no:"07", title:"설날 떡국 피하기", cam:true,
+   desc:"나이를 먹기 싫은 두 사람이 쏟아지는 떡국을 몸동작으로 쳐내는 3분 대결",
+   slide:"1WARD8cstdliuel2p3RAThhPiEMvLTkygEEp3U4OHGhk"},
+  {no:"08", title:"나 졸업 할 수 있을까..?", cam:true,
+   desc:"제기차기·비석치기·윷놀이·알까기를 몸으로 통과해 12학점을 채우는 웹캠 게임",
+   slide:"1bH8GcgIPIe7dT2AUFIkILd_JZJa7q_tARK2RObZhK94"},
+  {no:"09", title:"땅따먹기 : 두개의 미래", cam:true,
+   desc:"도시 개발자와 환경 보호자가 같은 땅에 서로 다른 미래를 짓는 2인 땅따먹기",
+   slide:"1btzr6QNafHJhu6pojdlIm9rQlqZRCXZBVei-Zl5ITHE"},
+  {no:"10", title:"꿈 vs 현실: 당겨!", cam:false,
+   desc:"꿈과 현실이 한 사람의 미래를 두고 줄을 당기는 2인 줄다리기",
+   slide:"1uf_k9G1quSbl6hAOLT35VfM0v5_2X1Gdeje3XxR12l8"},
+  {no:"11", title:"씨리얼 하나 주면 안 잡아 먹지~", cam:true,
+   desc:"호랑이 입속으로 타이밍 맞춰 손동작으로 시리얼을 던지는 웹캠 게임",
+   slide:"1i_INWKdvqWgElGqq31g75St29beoa-rT8QnhTb_lf8U"},
+  {no:"12", title:"숨이 피었습니다", cam:false,
+   desc:"눈먼 처녀귀신의 노래가 멈출 때 숨을 참아야 하는 1인칭 공포 게임",
+   slide:"1oJjJQk6bYStXewZhcQwsmAMpEJ1DhAETFA4RvasdX7E"},
+  {no:"13", title:"RABBIT VS TURTLE – THE REMATCH", cam:false,
+   desc:"토끼와 거북이가 다시 붙는 2인 실시간 레이싱",
+   slide:"1lcRV71RHTViAZnCtBpW0ctsIBHqzgDKnhTqNjcxNTnU"},
+  {no:"14", title:"가위바위'보답'", cam:false,
+   desc:"이긴 사람이 씨앗을 나눠야 하나의 숲이 완성되는 2인 가위바위보",
+   slide:"1k2WaYJ3OqDNJ_QwqG9nw0q6bNiPeANlS-6OXWgG6U_w"},
+];
+
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const grid = document.getElementById('grid');
+grid.innerHTML = works.map(w => {
+  const play = `CC2-C-final-${w.no}/index.html`;
+  const ext = 'target="_blank" rel="noopener noreferrer"';
+  const chip = w.cam ? '<span class="chip">📷 카메라</span>' : '';
+  const cover = w.game === false
+    ? `<div class="cover empty">게임 미제출</div>`
+    : `<a class="cover" href="${play}" ${ext}><img src="thumbs/${w.no}.jpg" alt="${esc(w.title)} 첫 화면" loading="lazy">${chip}</a>`;
+  const title = w.game === false ? esc(w.title) : `<a href="${play}" ${ext}>${esc(w.title)}</a>`;
+  const playBtn = w.game === false ? '' : `<a class="btn play" href="${play}" ${ext}>플레이 ↗</a>`;
+  return `<article class="card">${cover}
+    <div class="body">
+      <div class="no">작품 ${w.no}</div>
+      <h3>${title}</h3>
+      <p class="desc">${esc(w.desc)}</p>
+      <div class="btns"><a class="btn slides" href="${SLIDE(w.slide)}" ${ext}>구글 슬라이드 ↗</a>${playBtn}</div>
+    </div></article>`;
+}).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>너의 세계로</title>
+<style>
+  :root{
+    --ink:#3d2f2a;
+    --ink-soft:#7a6458;
+    --paper:#fff8ec;
+    --paper-2:#ffeed8;
+    --sand:#f6d9ad;
+    --a:#ff7a63;
+    --a-dark:#c8492f;
+    --a-soft:#ffe4dc;
+    --b:#37b3a2;
+    --b-dark:#1d7d70;
+    --b-soft:#d9f6f0;
+    --gold:#ffc247;
+    --gold-soft:#fff0c2;
+    --gold-dark:#b07c12;
+    --ok:#2f8f5b;
+    --ok-soft:#dcf3e4;
+  }
+  *{box-sizing:border-box;}
+  html,body{min-height:100%;}
+  body{
+    margin:0;
+    font-family:'Apple SD Gothic Neo','Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#5fb0e4 0%,#8ecdf0 38%,#c9ebfb 72%,#eefaff 100%) fixed;
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+  }
+  #skyLayer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .sky-cloud{position:absolute;left:0;opacity:.72;animation:cloudDrift linear infinite;}
+  @keyframes cloudDrift{from{transform:translateX(-20vw);}to{transform:translateX(115vw);}}
+  button{font-family:inherit;color:inherit;}
+  .hidden{display:none !important;}
+
+  /* ---------- layout ---------- */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:30;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 18px 20px;
+    background:linear-gradient(180deg,rgba(120,196,236,.95) 0%,rgba(120,196,236,.65) 70%,rgba(120,196,236,0) 100%);
+    pointer-events:none;
+  }
+  .topbar > *{pointer-events:auto;}
+  .logo{font-weight:900;font-size:13px;letter-spacing:.08em;color:#25536b;}
+  .top-actions{display:flex;gap:8px;}
+  .chip{
+    background:var(--paper);border:2px solid var(--ink);border-radius:6px;
+    padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;
+    box-shadow:2px 2px 0 rgba(61,47,42,.85);
+  }
+  .chip:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(61,47,42,.85);}
+
+  main{position:relative;z-index:5;}
+  .screen{
+    position:fixed;inset:0;z-index:5;
+    display:none;overflow-y:auto;
+    padding:86px 18px 56px;
+  }
+  .screen.active{display:block;animation:screenIn .28s ease both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .wrap{max-width:1040px;margin:0 auto;}
+  .wrap.narrow{max-width:720px;}
+  .wrap.mid{max-width:880px;}
+
+  .eyebrow{
+    margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.14em;
+    color:var(--ink-soft);text-transform:uppercase;
+  }
+  h1,h2,h3,p{margin:0;}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--paper);border:3px solid var(--ink);border-radius:8px;
+    padding:13px 24px;font-size:16px;font-weight:800;cursor:pointer;
+    box-shadow:4px 4px 0 var(--ink);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink);}
+  .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:4px 4px 0 var(--ink);}
+  .btn-primary{background:var(--gold);}
+  .btn-lg{padding:16px 40px;font-size:19px;}
+  .btn-block{display:flex;width:100%;}
+
+  /* ---------- start ---------- */
+  .start-wrap{max-width:860px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;padding-top:4vh;}
+  .game-title{
+    font-size:clamp(48px,9vw,92px);font-weight:900;letter-spacing:.02em;line-height:1.05;
+    color:var(--paper);
+    -webkit-text-stroke:4px var(--ink);
+    paint-order:stroke fill;
+    text-shadow:0 7px 0 rgba(61,47,42,.18);
+    margin:6px 0 10px;
+  }
+  .game-sub{font-size:17px;font-weight:700;color:#2a5568;margin-bottom:30px;line-height:1.5;}
+  .duo{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:30px;}
+  .char-card{
+    display:flex;align-items:center;gap:14px;text-align:left;
+    background:var(--paper);border:3px solid var(--ink);border-radius:10px;
+    padding:14px 20px;min-width:240px;
+    box-shadow:5px 5px 0 rgba(61,47,42,.8);
+  }
+  .char-frame{
+    width:64px;height:64px;display:grid;place-items:center;
+    border:3px solid var(--ink);border-radius:8px;flex:none;
+  }
+  .card-a .char-frame{background:var(--a-soft);}
+  .card-b .char-frame{background:var(--b-soft);}
+  .char-info b{display:block;font-size:16px;margin-bottom:2px;}
+  .char-info small{font-size:12px;color:var(--ink-soft);font-weight:700;}
+
+  .rules{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:10px;max-width:520px;width:100%;text-align:left;}
+  .rules li{
+    display:flex;gap:12px;align-items:flex-start;
+    background:rgba(255,248,236,.75);border:2px solid rgba(61,47,42,.25);
+    border-radius:8px;padding:12px 14px;
+  }
+  .rule-num{
+    width:24px;height:24px;flex:none;display:grid;place-items:center;
+    background:var(--ink);color:var(--paper);border-radius:5px;
+    font-size:13px;font-weight:900;
+  }
+  .rules b{display:block;font-size:14px;margin-bottom:2px;}
+  .rules small{font-size:12px;color:var(--ink-soft);}
+  .tiny{font-size:12px;color:var(--ink-soft);font-weight:700;margin-top:14px;line-height:1.6;}
+
+  /* ---------- handover ---------- */
+  .handover-card{
+    max-width:520px;margin:8vh auto 0;text-align:center;
+    background:var(--paper);border:3px solid var(--ink);border-radius:12px;
+    padding:34px 28px;box-shadow:7px 7px 0 rgba(61,47,42,.8);
+  }
+  .handover-card .char-frame{margin:0 auto 18px;width:96px;height:96px;}
+  .duo-frame{display:flex;gap:10px;justify-content:center;margin-bottom:18px;}
+  .duo-frame .char-frame{width:80px;height:80px;border:3px solid var(--ink);border-radius:8px;}
+  .handover-card h2{font-size:26px;line-height:1.35;margin-bottom:12px;}
+  .handover-card .sub{font-size:14px;color:var(--ink-soft);line-height:1.65;margin-bottom:22px;}
+  .handover-card .warn{
+    display:inline-block;background:var(--gold-soft);border:2px dashed var(--gold-dark);
+    border-radius:8px;padding:8px 14px;font-size:13px;font-weight:800;
+    margin-bottom:22px;
+  }
+
+  /* ---------- common cards ---------- */
+  .qcard{
+    background:var(--paper);border:3px solid var(--ink);border-radius:12px;
+    padding:26px;box-shadow:6px 6px 0 rgba(61,47,42,.8);
+    margin-top:16px;
+  }
+  .prep-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
+  .who{display:flex;align-items:center;gap:10px;font-weight:900;font-size:15px;}
+  .badge{
+    display:inline-grid;place-items:center;width:22px;height:22px;flex:none;
+    font-size:12px;font-weight:900;border:2px solid var(--ink);border-radius:5px;color:#fff;
+  }
+  .badge-a{background:var(--a);}
+  .badge-b{background:var(--b);}
+  .badge-soft-a{background:var(--a-soft);color:var(--a-dark);}
+  .badge-soft-b{background:var(--b-soft);color:var(--b-dark);}
+  .dots{display:flex;gap:6px;}
+  .dot{width:12px;height:12px;border:2px solid var(--ink);border-radius:3px;background:transparent;}
+  .dot.now{background:var(--gold);}
+  .dot.done{background:var(--ink);}
+  .privacy{
+    font-size:12px;font-weight:800;color:var(--b-dark);
+    background:var(--b-soft);border:2px dashed rgba(29,125,112,.5);
+    border-radius:7px;padding:8px 12px;margin-bottom:14px;
+  }
+  .qcat{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;font-weight:900;letter-spacing:.08em;
+    background:var(--paper-2);border:2px solid var(--ink);border-radius:5px;
+    padding:3px 8px;margin-bottom:12px;
+  }
+  .qtext{font-size:21px;line-height:1.45;font-weight:900;margin-bottom:18px;}
+  .opts{display:grid;gap:9px;}
+  .opt{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:#fffdf8;border:2px solid rgba(61,47,42,.55);border-radius:8px;
+    padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer;
+    transition:border-color .12s, background .12s, transform .08s;
+  }
+  .opt:hover{background:var(--gold-soft);border-color:var(--ink);}
+  .opt:active{transform:scale(.995);}
+  .opt.sel{background:var(--gold-soft);border-color:var(--ink);border-width:3px;}
+  .opt-key{
+    width:26px;height:26px;flex:none;display:grid;place-items:center;
+    border:2px solid var(--ink);border-radius:5px;background:var(--gold);
+    font-size:12px;font-weight:900;
+  }
+  .opt.is-answer{background:var(--ok-soft);border-color:var(--ok);border-width:3px;}
+  .opt.is-guess{outline:3px dashed var(--gold-dark);outline-offset:2px;}
+  .opt.is-wrong{background:#ffe9e4;border-color:var(--a-dark);border-width:3px;}
+  .opt .mark{
+    margin-left:auto;font-size:11px;font-weight:900;color:var(--ink-soft);
+    border:2px solid currentColor;border-radius:5px;padding:2px 6px;flex:none;
+  }
+  .opt[disabled]{cursor:default;}
+  .opt[disabled]:hover{background:#fffdf8;}
+
+  .reason{display:block;margin:16px 0 18px;}
+  .reason span{display:block;font-size:12px;font-weight:800;color:var(--ink-soft);margin-bottom:6px;}
+  .reason small{font-weight:700;opacity:.8;}
+  .reason input{
+    width:100%;font:inherit;font-size:14px;font-weight:700;
+    background:#fffdf8;border:2px solid rgba(61,47,42,.5);border-radius:8px;
+    padding:10px 12px;color:var(--ink);
+  }
+  .reason input:focus{outline:none;border-color:var(--ink);background:#fff;}
+
+  .hint{font-size:13px;font-weight:700;color:var(--ink-soft);line-height:1.6;margin:12px 0 18px;}
+
+  /* ---------- pixel scene board ---------- */
+  .scene-page{max-width:1180px;margin:0 auto;width:100%;}
+  .scene-frame{
+    position:relative;width:100%;
+    max-width:min(1180px, calc((100vh - 215px) * 16 / 9));
+    margin:0 auto;aspect-ratio:16/9;
+    border:4px solid var(--ink);border-radius:14px;overflow:hidden;
+    background:#8fd0f2;
+    box-shadow:8px 8px 0 rgba(34,58,74,.25);
+  }
+  .scene-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;}
+  .scene-ui{position:absolute;inset:0;pointer-events:none;}
+  .scene-ui > *{pointer-events:auto;}
+
+  .hud{
+    position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:10px;
+    background:var(--paper);border:3px solid var(--ink);border-radius:9px;
+    padding:8px 12px;box-shadow:4px 4px 0 rgba(34,58,74,.4);
+    max-width:calc(100% - 28px);
+  }
+  .hud .badge{width:30px;height:30px;font-size:14px;border-radius:6px;}
+  .hud b{display:block;font-size:14px;line-height:1.2;}
+  .hud small{display:block;font-size:11px;font-weight:700;color:var(--ink-soft);}
+  .hud-pips{display:flex;gap:4px;padding-left:6px;}
+  .hud-pips i{width:8px;height:8px;border-radius:2px;background:rgba(61,47,42,.18);display:block;}
+  .hud-pips i.on{background:var(--gold-dark);}
+
+  .isle-tag{
+    position:absolute;transform:translate(-50%,-50%);
+    background:#7a4a30;color:#ffe9c9;border:3px solid var(--ink);border-radius:7px;
+    padding:4px 10px;font-size:12px;font-weight:900;letter-spacing:.06em;
+    box-shadow:3px 3px 0 rgba(0,0,0,.22);white-space:nowrap;
+  }
+  .isle-tag.tag-a{background:#a94d3b;}
+  .isle-tag.tag-b{background:#1f7d70;}
+
+  .plot{
+    position:absolute;transform:translate(-50%,-50%);
+    width:88px;height:62px;padding:4px 4px 3px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    border:3px solid var(--ink);border-radius:7px;
+    box-shadow:3px 3px 0 rgba(34,58,74,.4);
+    font:inherit;text-align:center;overflow:hidden;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(255,255,255,.35) 1px, transparent 1.5px) 0 0/10px 10px,
+      linear-gradient(180deg,#a2e478 0%,#6cc24a 58%,#56aa3d 100%);
+  }
+  .plot-cat{display:flex;align-items:center;gap:3px;font-size:9px;font-weight:900;color:#2c5a22;letter-spacing:.05em;}
+  .plot-body{font-size:11px;font-weight:900;line-height:1.16;color:#22401a;max-height:27px;overflow:hidden;word-break:keep-all;}
+  .plot-tag{font-size:9px;font-weight:900;border:2px solid currentColor;border-radius:4px;padding:0 4px;color:#2c5a22;background:rgba(255,255,255,.6);}
+  .plot.open{cursor:pointer;box-shadow:0 0 0 3px var(--gold),3px 3px 0 rgba(34,58,74,.4);animation:plotPulse 1.4s ease-in-out infinite;}
+  .plot.open:hover{filter:brightness(1.06);}
+  @keyframes plotPulse{0%,100%{box-shadow:0 0 0 3px var(--gold),3px 3px 0 rgba(34,58,74,.4);}50%{box-shadow:0 0 0 3px var(--gold),6px 6px 0 rgba(34,58,74,.6);}}
+  .plot.open .plot-body{font-size:24px;line-height:0.9;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.2);}
+  .plot.open .plot-tag{background:var(--gold);color:var(--ink);border-color:var(--ink);}
+  .plot.idle{opacity:.72;}
+  .plot.claim{cursor:pointer;box-shadow:0 0 0 3px var(--gold-dark),3px 3px 0 rgba(34,58,74,.4);}
+  .plot.claim .plot-tag{background:var(--gold);color:var(--ink);border-color:var(--ink);}
+  .plot.known{background:repeating-linear-gradient(135deg,#fffaf0 0 5px,#eadfc9 5px 10px);}
+  .plot.known .plot-body{color:#5c4a3a;}
+  .plot.taken{cursor:default;}
+  .plot.taken.owner-A{background:linear-gradient(180deg,#ffb3a6,#ff7a63);border-color:var(--a-dark);}
+  .plot.taken.owner-A .plot-body{color:#5a1e12;}
+  .plot.taken.owner-A .plot-cat{color:#7a2a1c;}
+  .plot.taken.owner-A .plot-tag{color:#fff;border-color:rgba(255,255,255,.8);background:rgba(0,0,0,.14);}
+  .plot.taken.owner-B{background:linear-gradient(180deg,#8fe0d4,#37b3a2);border-color:var(--b-dark);}
+  .plot.taken.owner-B .plot-body{color:#0f4a41;}
+  .plot.taken.owner-B .plot-cat{color:#155f54;}
+  .plot.taken.owner-B .plot-tag{color:#fff;border-color:rgba(255,255,255,.8);background:rgba(0,0,0,.14);}
+
+  .score-sign{
+    position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);
+    width:180px;padding:9px 10px 10px;text-align:center;
+    background:rgba(255,248,236,.93);border:3px solid var(--ink);border-radius:10px;
+    box-shadow:4px 4px 0 rgba(34,58,74,.35);
+  }
+  .score-row{display:flex;align-items:center;justify-content:center;gap:6px;}
+  .score-pill{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:900;}
+  .score-pill.a{background:var(--a-soft);}
+  .score-pill.b{background:var(--b-soft);}
+  .score-sign small{display:block;font-size:9px;font-weight:800;color:var(--ink-soft);margin-top:5px;line-height:1.35;}
+
+  .scene-hint{
+    text-align:center;font-size:12px;font-weight:800;color:#2c5568;
+    margin:12px auto 0;max-width:760px;line-height:1.6;
+  }
+
+  .result-scene{
+    max-width:640px;margin:0 auto 24px;border:3px solid var(--ink);border-radius:12px;
+    overflow:hidden;background:#8fd0f2;box-shadow:6px 6px 0 rgba(34,58,74,.28);
+  }
+  .result-scene canvas{display:block;width:100%;height:auto;image-rendering:pixelated;}
+
+  /* ---------- mission ---------- */
+  .mission-top{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;color:var(--ink-soft);flex-wrap:wrap;}
+  .mission-top .badge{width:26px;height:26px;border-radius:6px;}
+  .mission-top .arrow{color:var(--ink-soft);}
+  .mission-target{display:inline-flex;align-items:center;gap:5px;}
+  .mission-cat{
+    margin-left:auto;font-size:11px;font-weight:900;
+    background:var(--paper);border:2px solid var(--ink);border-radius:5px;padding:3px 8px;
+  }
+  .reveal{
+    margin-top:16px;border-radius:10px;padding:16px 18px;border:3px solid var(--ink);
+    background:var(--ok-soft);
+  }
+  .reveal.no{background:#ffece6;}
+  .reveal h3{font-size:18px;margin-bottom:6px;}
+  .reveal p{font-size:13px;font-weight:700;line-height:1.6;color:var(--ink);}
+  .reveal .reason-quote{
+    margin-top:10px;padding:10px 12px;background:rgba(255,248,236,.85);
+    border-left:5px solid var(--gold-dark);border-radius:4px;font-style:italic;
+  }
+  .reveal .reason-quote span{font-style:normal;color:var(--ink-soft);font-size:11px;}
+
+  /* ---------- result ---------- */
+  .result-wrap{
+    max-width:900px;margin:0 auto;text-align:center;
+    background:rgba(255,248,236,.94);border:3px solid var(--ink);border-radius:16px;
+    padding:26px 22px 30px;box-shadow:8px 8px 0 rgba(34,58,74,.22);
+  }
+  .result-title{font-size:clamp(30px,5vw,46px);font-weight:900;margin:6px 0 8px;}
+  .result-sub{font-size:15px;font-weight:800;color:var(--ink-soft);margin-bottom:16px;line-height:1.6;}
+  .stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;}
+  .stat{
+    display:flex;align-items:center;gap:10px;background:var(--paper);
+    border:2px solid var(--ink);border-radius:8px;padding:8px 14px;
+    font-size:13px;font-weight:800;box-shadow:3px 3px 0 rgba(61,47,42,.6);
+  }
+  .stat .badge{width:20px;height:20px;font-size:11px;}
+  .learned-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:left;margin-bottom:24px;}
+  .learned-col{
+    background:rgba(255,248,236,.8);border:2px solid rgba(61,47,42,.35);
+    border-radius:10px;padding:14px;
+  }
+  .learned-col h3{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;}
+  .learned-grid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;}
+  .learned-grid li{font-size:12px;line-height:1.45;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;}
+  .learned-grid .lq{color:var(--ink-soft);font-weight:700;grid-column:1 / -1;}
+  .learned-grid .la{font-weight:900;}
+  .lbadge{font-size:10px;font-weight:900;border:2px solid currentColor;border-radius:4px;padding:1px 6px;}
+  .lbadge.won{color:var(--ok);}
+  .lbadge.known{color:var(--ink-soft);}
+  .ending p{font-size:15px;font-weight:700;color:var(--ink-soft);line-height:1.9;}
+  .final-line{
+    font-size:clamp(18px,3vw,24px);font-weight:900;line-height:1.5;
+    margin:20px 0 26px;color:var(--ink);
+  }
+  .replay-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:860px){
+    .learned-grid{grid-template-columns:1fr;}
+    .game-title{-webkit-text-stroke-width:3px;}
+    .hud{left:10px;top:10px;padding:6px 9px;gap:7px;}
+    .hud .badge{width:24px;height:24px;font-size:12px;}
+    .hud b{font-size:12px;}
+    .hud small{font-size:10px;}
+    .hud-pips{display:none;}
+    .plot{width:74px;height:56px;}
+    .plot-body{font-size:10px;max-height:22px;}
+    .plot.open .plot-body{font-size:20px;}
+    .plot-cat{font-size:8px;}
+    .score-sign{width:136px;padding:7px;}
+    .score-sign small{font-size:8px;}
+  }
+  @media (max-width:560px){
+    .qcard{padding:20px 16px;}
+    .qtext{font-size:18px;}
+    .duo{flex-direction:column;align-items:stretch;}
+    .char-card{min-width:0;}
+    .screen{padding:76px 14px 48px;}
+    .scene-frame{border-width:3px;border-radius:10px;}
+    .plot{width:56px;height:46px;border-width:2px;}
+    .plot-cat{display:none;}
+    .plot-body{font-size:9px;max-height:20px;}
+    .plot.open .plot-body{font-size:16px;}
+    .plot-tag{font-size:8px;border-width:1px;}
+    .score-sign{width:108px;top:39%;padding:6px;}
+    .score-pill{font-size:10px;padding:1px 5px;}
+    .score-sign small{font-size:7px;}
+    .isle-tag{font-size:10px;padding:3px 7px;}
+    .result-wrap{padding:20px 14px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="skyLayer" aria-hidden="true"></div>
+
+<div id="topbar" class="topbar hidden">
+  <span class="logo">너의 세계로</span>
+  <div class="top-actions">
+    <button type="button" class="chip" id="soundBtn" data-act="sound">♪ 켜짐</button>
+    <button type="button" class="chip" data-act="restart">처음부터</button>
+  </div>
+</div>
+
+<main>
+  <section id="screen-start" class="screen active"></section>
+  <section id="screen-handover" class="screen"></section>
+  <section id="screen-prep" class="screen"></section>
+  <section id="screen-board" class="screen"></section>
+  <section id="screen-mission" class="screen"></section>
+  <section id="screen-result" class="screen"></section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     유틸
+     ========================================================= */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+  const other = (p) => (p === 'A' ? 'B' : 'A');
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  /* =========================================================
+     픽셀 스프라이트 (외부 이미지 없이 SVG로 그림)
+     ========================================================= */
+  const SPR = {
+    charA: {
+      pal: { h:'#6b4a35', f:'#ffd9b8', e:'#3d2f2a', b:'#ff7a63' },
+      rows: [
+        '..hhhh..',
+        '.hhhhhh.',
+        '.hffffh.',
+        '.hfefef.',
+        '.hffffh.',
+        '..bbbb..',
+        '.bbbbbb.',
+        '.bb..bb.'
+      ]
+    },
+    charB: {
+      pal: { h:'#3d2f2a', f:'#ffd9b8', e:'#3d2f2a', b:'#37b3a2' },
+      rows: [
+        '..hhhh..',
+        '.hhhhhh.',
+        '.hffffh.',
+        '.hfefef.',
+        '.hffffh.',
+        '..bbbb..',
+        '.bbbbbb.',
+        '.bb..bb.'
+      ]
+    },
+    flower: {
+      pal: { p:'#ff8fb1', y:'#ffd94a', g:'#4f9d69' },
+      rows: [
+        '..p.p...',
+        '.pypyp..',
+        '..pyp...',
+        '...g....',
+        '...g....',
+        '..ggg...',
+        '...g....',
+        '........'
+      ]
+    },
+    house: {
+      pal: { r:'#e2704f', w:'#ffe9c9', d:'#8a5a3b' },
+      rows: [
+        '...rr...',
+        '..rrrr..',
+        '.rrrrrr.',
+        'rrrrrrrr',
+        '.rwwwwr.',
+        '.rwddwr.',
+        '.rwwwwr.',
+        '........'
+      ]
+    },
+    star: {
+      pal: { y:'#ffc247' },
+      rows: [
+        '...y....',
+        '...y....',
+        '.yyyyy..',
+        '..yyy...',
+        '..yyy...',
+        '.yy.yy..',
+        '.y...y..',
+        '........'
+      ]
+    },
+    lock: {
+      pal: { g:'#8a7666' },
+      rows: [
+        '..gggg..',
+        '.g....g.',
+        '.g.gg.g.',
+        '.g.gg.g.',
+        '.g....g.',
+        '..gggg..',
+        '........',
+        '........'
+      ]
+    },
+    cloud: {
+      pal: { w:'#ffffff' },
+      rows: [
+        '..wwww..',
+        '.wwwwww.',
+        'wwwwwwww',
+        'wwwwwwww',
+        '.wwwwww.',
+        '........',
+        '........',
+        '........'
+      ]
+    },
+    cloudBig: {
+      pal: { w:'#ffffff', s:'#dff2ff' },
+      rows: [
+        '...wwww.....',
+        '..wwwwww..ww',
+        '.wwwwwwwwwww',
+        'wwwwwwwwwwww',
+        'wwwwwwwwwwww',
+        '.sswwwwssss.'
+      ]
+    }
+  };
+
+  function sprite(name, scale, cls) {
+    const s = SPR[name];
+    let rects = '';
+    s.rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch !== '.' && s.pal[ch]) {
+          rects += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + s.pal[ch] + '"/>';
+        }
+      }
+    });
+    return '<svg class="sprite ' + (cls || '') + '" viewBox="0 0 ' + s.rows[0].length + ' ' + s.rows.length +
+      '" width="' + (s.rows[0].length * scale) + '" height="' + (s.rows.length * scale) +
+      '" shape-rendering="crispEdges" aria-hidden="true">' + rects + '</svg>';
+  }
+
+  /* =========================================================
+     픽셀 장면 (게임판 배경) — 외부 이미지 없이 캔버스로 그림
+     ========================================================= */
+  const SCENE_W = 640, SCENE_H = 360;
+  let sceneRAF = 0;
+
+  const CLOUD_MAP = {
+    pal: { '#':'#ffffff', '%':'#dcefff' },
+    rows: [
+      '...####.....',
+      '..######..##',
+      '.###########',
+      '############',
+      '############',
+      '.%%%####%%%.'
+    ]
+  };
+
+  const TREE_MAP = {
+    pal: { g:'#4faa5a', h:'#7fd98a', t:'#7a4a30' },
+    rows: [
+      '....gggg....',
+      '..gghhgggg..',
+      '.gghhhhhhgg.',
+      'gghhhhhhhhgg',
+      'gghhhhhhhhgg',
+      'ggghhhhhhggg',
+      '.ggghhhgggg.',
+      '..gggggggg..',
+      '....tttt....',
+      '....tttt....',
+      '...tttttt...',
+      '...tttttt...'
+    ]
+  };
+
+  const ISLANDS = {
+    A: { cx: 125, halfW: 128, top: 122, seed: 11 },
+    B: { cx: 515, halfW: 126, top: 108, seed: 29 }
+  };
+
+  /* 미션 표지판 위치 (% — 캔버스 기준) */
+  const MARKER_SPOTS = {
+    A: [ { x: 8.4, y: 45.5 }, { x: 19.5, y: 44.4 }, { x: 30.9, y: 45.5 } ],
+    B: [ { x: 69.4, y: 41.6 }, { x: 80.5, y: 40.6 }, { x: 91.6, y: 41.6 } ]
+  };
+
+  function mulberry32(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function paintMapCells(ctx, map, x0, y0, cell) {
+    map.rows.forEach(function (row, ry) {
+      for (let rx = 0; rx < row.length; rx++) {
+        const c = row[rx];
+        if (c === '.' || !map.pal[c]) continue;
+        ctx.fillStyle = map.pal[c];
+        ctx.fillRect(x0 + rx * cell, y0 + ry * cell, cell, cell);
+      }
+    });
+  }
+
+  function paintSky(ctx, t) {
+    const g = ctx.createLinearGradient(0, 0, 0, SCENE_H);
+    g.addColorStop(0, '#59ade3');
+    g.addColorStop(0.45, '#8fcdf0');
+    g.addColorStop(0.8, '#c9ecfb');
+    g.addColorStop(1, '#eefaff');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+
+    const clouds = [
+      { x: 10, y: 44, s: 1.0, v: 3.0 },
+      { x: 250, y: 18, s: 0.8, v: 2.0 },
+      { x: 420, y: 66, s: 1.1, v: 4.0 },
+      { x: 560, y: 30, s: 0.9, v: 2.6 }
+    ];
+    clouds.forEach(function (c) {
+      const cell = Math.max(4, Math.round(5 * c.s));
+      const w = 12 * cell;
+      const x = ((c.x + t * c.v) % (SCENE_W + w * 2)) - w;
+      ctx.globalAlpha = 0.9;
+      paintMapCells(ctx, CLOUD_MAP, Math.round(x / cell) * cell, c.y, cell);
+      ctx.globalAlpha = 1;
+    });
+  }
+
+  function islandProfile(o, x) {
+    const u = (x + 1 - o.cx) / o.halfW;
+    if (Math.abs(u) >= 1) return null;
+    const h = Math.sqrt(1 - u * u);
+    const bump = Math.sin(x * 0.085 + o.seed) * 4 + Math.sin(x * 0.031 + o.seed * 1.7) * 5;
+    const top = Math.round((o.top + (1 - h) * 24 + bump * h) / 4) * 4;
+    const jag = Math.sin(x * 0.05 + o.seed * 3) * 10;
+    const bottom = Math.round((top + 56 + 118 * Math.pow(h, 0.72) + jag) / 4) * 4;
+    const grass = Math.min(bottom, Math.round((top + 92) / 4) * 4);
+    return { top: top, grass: grass, bottom: bottom };
+  }
+
+  function paintIsland(ctx, o) {
+    const left = Math.round(o.cx - o.halfW);
+    const right = Math.round(o.cx + o.halfW);
+    const columns = [];
+
+    for (let x = left; x < right; x += 2) {
+      const p = islandProfile(o, x);
+      if (!p) continue;
+      columns.push({ x: x, p: p });
+
+      ctx.fillStyle = '#5f3f2d';
+      ctx.fillRect(x, p.top, 2, p.bottom - p.top);
+      ctx.fillStyle = '#63b845';
+      ctx.fillRect(x, p.top, 2, p.grass - p.top);
+      ctx.fillStyle = '#8ed961';
+      ctx.fillRect(x, p.top, 2, 4);
+      ctx.fillStyle = '#4b8f31';
+      ctx.fillRect(x, p.grass - 3, 2, 3);
+      ctx.fillStyle = '#4a2e21';
+      ctx.fillRect(x, p.bottom - 6, 2, 6);
+    }
+
+    const rnd = mulberry32(o.seed);
+    columns.forEach(function (col) {
+      if (col.x % 4 !== 0) return;
+      const p = col.p;
+
+      /* 흙 질감 */
+      if (p.bottom - p.grass > 10) {
+        for (let i = 0; i < 3; i++) {
+          const y = p.grass + 2 + Math.floor(rnd() * (p.bottom - p.grass - 8) / 2) * 2;
+          ctx.fillStyle = rnd() < 0.5 ? '#4b2f21' : '#7a543c';
+          ctx.fillRect(col.x + Math.floor(rnd() * 2) * 2, y, 2, 2);
+        }
+        if (rnd() < 0.16) {
+          const y = p.grass + 6 + Math.floor(rnd() * Math.max(1, p.bottom - p.grass - 16) / 2) * 2;
+          ctx.fillStyle = '#4b2f21';
+          ctx.fillRect(col.x, y, 4, 2);
+        }
+        if (rnd() < 0.1) {
+          const y = p.grass + 8 + Math.floor(rnd() * Math.max(1, p.bottom - p.grass - 18) / 2) * 2;
+          ctx.fillStyle = '#8d7d6d';
+          ctx.fillRect(col.x, y, 7, 4);
+          ctx.fillStyle = '#67594c';
+          ctx.fillRect(col.x, y + 4, 7, 2);
+        }
+      }
+
+      /* 풀 질감 + 풀잎 */
+      if (p.grass - p.top > 12) {
+        if (rnd() < 0.55) {
+          const y = p.top + 8 + Math.floor(rnd() * (p.grass - p.top - 14) / 2) * 2;
+          ctx.fillStyle = rnd() < 0.5 ? '#7bd152' : '#4f9a35';
+          ctx.fillRect(col.x, y, 2, 3);
+        }
+        if (col.x % 8 === 0) {
+          ctx.fillStyle = rnd() < 0.6 ? '#8ed961' : '#5aa93c';
+          ctx.fillRect(col.x, p.top - 2, 2, 3);
+        }
+        if (rnd() < 0.1) {
+          ctx.fillStyle = '#6fc24e';
+          ctx.fillRect(col.x, p.top + 12 + Math.floor(rnd() * (p.grass - p.top - 24) / 4) * 4, 8, 4);
+        }
+      }
+    });
+
+    /* 아래로 삐져나온 바위 조각 */
+    const rocks = mulberry32(o.seed + 101);
+    for (let i = 0; i < 9; i++) {
+      const x = Math.round((left + rocks() * (right - left)) / 2) * 2;
+      const p = islandProfile(o, x);
+      if (!p) continue;
+      const h = 4 + Math.round(rocks() * 6);
+      ctx.fillStyle = '#4a2e21';
+      ctx.fillRect(x, p.bottom - 2, 6, h);
+      ctx.fillStyle = '#6a4733';
+      ctx.fillRect(x, p.bottom - 2, 4, h - 2);
+    }
+
+    /* 절벽을 타고 내려오는 덩굴 */
+    const vines = [0.14, 0.31, 0.47, 0.64, 0.82];
+    vines.forEach(function (v, vi) {
+      const x = Math.round(o.cx - o.halfW + o.halfW * 2 * v);
+      const p = islandProfile(o, x);
+      if (!p || p.bottom - p.grass < 18) return;
+      const len = 10 + ((o.seed + vi * 37) % 5) * 4;
+      for (let i = 0; i < len; i += 2) {
+        ctx.fillStyle = i % 6 === 0 ? '#7bd152' : '#3f9455';
+        ctx.fillRect(x, p.grass + i, 2, 2);
+        if (i % 6 === 2) {
+          ctx.fillRect(x + (i % 4 === 0 ? -2 : 2), p.grass + i, 2, 2);
+        }
+      }
+    });
+  }
+
+  function paintPath(ctx, side) {
+    const fromLeft = side === 'A';
+    for (let i = 0; i < 10; i++) {
+      const x = fromLeft ? 236 - i * 6 : 404 + i * 6;
+      const y = 184 - Math.round(i * 1.1);
+      ctx.fillStyle = '#d8b184';
+      ctx.fillRect(x, y, 6, 6);
+      ctx.fillStyle = '#c09666';
+      ctx.fillRect(x, y + 6, 6, 2);
+      if (i % 3 === 0) {
+        ctx.fillStyle = '#c9a173';
+        ctx.fillRect(x + 2, y + 2, 2, 2);
+      }
+    }
+  }
+
+  function paintBush(ctx, x, y) {
+    ctx.fillStyle = '#3f8a3a';
+    ctx.fillRect(x, y, 12, 6);
+    ctx.fillStyle = '#4faa52';
+    ctx.fillRect(x + 2, y - 3, 8, 5);
+    ctx.fillStyle = '#7fd98a';
+    ctx.fillRect(x + 3, y - 3, 4, 2);
+  }
+
+  function paintFlowers(ctx, o) {
+    const rnd = mulberry32(o.seed + 5);
+    const colors = ['#ff8fb1', '#ffd94a', '#ffffff', '#ff9d6b'];
+    for (let i = 0; i < 9; i++) {
+      const x = Math.round((o.cx + (rnd() * 2 - 1) * o.halfW * 0.75) / 2) * 2;
+      const p = islandProfile(o, x);
+      if (!p) continue;
+      const y = Math.min(p.grass - 8, p.top + 30 + Math.floor(rnd() * Math.max(4, p.grass - p.top - 38) / 2) * 2);
+      ctx.fillStyle = '#3f8a2e';
+      ctx.fillRect(x, y, 2, 4);
+      ctx.fillStyle = colors[Math.floor(rnd() * colors.length)];
+      ctx.fillRect(x - 1, y - 3, 4, 3);
+    }
+  }
+
+  function paintTree(ctx, x, baseY, cell) {
+    ctx.fillStyle = 'rgba(30,20,10,.18)';
+    ctx.fillRect(x - 10, baseY - 2, 20, 3);
+    paintMapCells(ctx, TREE_MAP, Math.round(x / 2) * 2 - (12 * cell) / 2, Math.round((baseY - 12 * cell) / 2) * 2, cell);
+  }
+
+  function paintBridge(ctx, mode, t) {
+    const deckY = 198;
+    const x1 = 236, x2 = 404;
+
+    function post(x, h) {
+      ctx.fillStyle = '#4f3120';
+      ctx.fillRect(x, deckY - h, 4, h + 12);
+      ctx.fillStyle = '#6b4229';
+      ctx.fillRect(x, deckY - h, 2, h + 10);
+    }
+    function planks(a, b) {
+      for (let x = a; x < b; x += 6) {
+        ctx.fillStyle = '#8a5a3c';
+        ctx.fillRect(x, deckY, 5, 11);
+        ctx.fillStyle = '#a9714a';
+        ctx.fillRect(x, deckY, 5, 3);
+        ctx.fillStyle = '#5b3a27';
+        ctx.fillRect(x + 4, deckY, 2, 11);
+      }
+    }
+
+    if (mode === 'broken') {
+      planks(x1, x1 + 30);
+      planks(x2 - 30, x2);
+      ctx.fillStyle = '#3f2618';
+      ctx.fillRect(x1 + 30, deckY + 2, 4, 4);
+      ctx.fillRect(x2 - 34, deckY + 5, 4, 3);
+      post(x1, 22);
+      post(x1 + 28, 12);
+      post(x2 - 32, 12);
+      post(x2 - 4, 22);
+    } else {
+      planks(x1, x2);
+      ctx.fillStyle = '#6b4229';
+      ctx.fillRect(x1, deckY - 13, x2 - x1, 2);
+      ctx.fillRect(x1, deckY - 7, x2 - x1, 1);
+      for (let x = x1; x <= x2 - 4; x += 28) post(x, 20);
+      post(x2 - 4, 20);
+
+      const rnd = mulberry32(77);
+      for (let i = 0; i < 5; i++) {
+        const sx = x1 + 18 + Math.round(rnd() * (x2 - x1 - 36));
+        const sy = deckY - 24 - Math.round(rnd() * 12);
+        ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 2 + i));
+        ctx.fillStyle = '#fff6c8';
+        ctx.fillRect(sx, sy, 2, 2);
+        ctx.fillRect(sx - 2, sy + 2, 6, 2);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  function paintChar(ctx, who, x, footY, scale) {
+    const s = SPR[who];
+    const w = 8 * scale, h = 8 * scale;
+    ctx.fillStyle = 'rgba(30,20,10,.22)';
+    ctx.fillRect(x - w / 2 + 2, footY - 2, w - 4, 3);
+    paintMapCells(ctx, s, Math.round(x - w / 2), Math.round(footY - h), scale);
+  }
+
+  function paintFog(ctx, t) {
+    for (let i = 0; i < 2; i++) {
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = '#ffffff';
+      const baseY = 320 + i * 16;
+      for (let x = -40; x < SCENE_W + 40; x += 40) {
+        const h = 10 + Math.round((Math.sin((x + t * 14 + i * 40) / 50) + 1) * 5);
+        ctx.fillRect(x, baseY + Math.round(Math.sin((x + i * 30) / 60) * 4), 48, h);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function paintScene(ctx, opt) {
+    const t = opt.t || 0;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, SCENE_W, SCENE_H);
+
+    paintSky(ctx, t);
+
+    paintIsland(ctx, ISLANDS.A);
+    paintPath(ctx, 'A');
+    paintFlowers(ctx, ISLANDS.A);
+    paintTree(ctx, 34, 170, 3);
+    paintTree(ctx, 216, 186, 2);
+    paintBush(ctx, 148, 190);
+
+    paintIsland(ctx, ISLANDS.B);
+    paintPath(ctx, 'B');
+    paintFlowers(ctx, ISLANDS.B);
+    paintTree(ctx, 402, 178, 2);
+    paintTree(ctx, 624, 168, 3);
+    paintBush(ctx, 470, 182);
+
+    paintBridge(ctx, opt.bridge || 'ready', t);
+
+    if (opt.bridge === 'complete') {
+      paintChar(ctx, 'charA', 300, 202, 3);
+      paintChar(ctx, 'charB', 340, 202, 3);
+    } else if (opt.turn === 'A') {
+      paintChar(ctx, 'charA', 378, 208, 3);
+      paintChar(ctx, 'charB', 424, 208, 3);
+    } else if (opt.turn === 'B') {
+      paintChar(ctx, 'charB', 262, 208, 3);
+      paintChar(ctx, 'charA', 216, 208, 3);
+    } else {
+      paintChar(ctx, 'charA', 222, 208, 3);
+      paintChar(ctx, 'charB', 418, 208, 3);
+    }
+
+    paintFog(ctx, t);
+
+    if (opt.bridge === 'complete') {
+      const rnd = mulberry32(9);
+      for (let i = 0; i < 14; i++) {
+        const x = 260 + Math.round(rnd() * 120);
+        const y = 126 + Math.round(rnd() * 70);
+        ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.6 + i * 0.9));
+        ctx.fillStyle = '#fff8c8';
+        ctx.fillRect(x, y, 2, 2);
+        ctx.fillRect(x - 2, y + 2, 6, 2);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  function startScene() {
+    const cv = document.getElementById('sceneCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const t0 = performance.now();
+    let last = 0;
+    stopScene();
+    function frame(now) {
+      sceneRAF = requestAnimationFrame(frame);
+      if (now - last < 33) return;
+      last = now;
+      paintScene(ctx, { t: (now - t0) / 1000, bridge: 'ready', turn: state.turn });
+    }
+    sceneRAF = requestAnimationFrame(frame);
+  }
+
+  function stopScene() {
+    if (sceneRAF) cancelAnimationFrame(sceneRAF);
+    sceneRAF = 0;
+  }
+
+  function paintResultScene() {
+    const cv = document.getElementById('resultCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    paintScene(ctx, { t: 1.2, bridge: 'complete' });
+  }
+
+  /* =========================================================
+     질문 데이터
+     - 카테고리별로 하나씩 무작위 출제
+     - 각 질문은 선택지 3개
+     ========================================================= */
+  const BANK = {
+    taste: [
+      { q:'상대가 더 좋아할 것 같은 계절은?', opts:['봄','여름','겨울'] },
+      { q:'상대가 더 선호할 것 같은 여행지는?', opts:['바다','산','도시'] },
+      { q:'상대가 더 좋아할 것 같은 음식은?', opts:['매콤한 음식','달콤한 디저트','담백한 국물'] },
+      { q:'상대가 더 자주 찾을 것 같은 곳은?', opts:['조용한 카페','북적이는 시장','푸른 공원'] },
+      { q:'상대가 더 좋아할 것 같은 색은?', opts:['노을빛 주황','새벽의 보라','숲의 초록'] }
+    ],
+    sense: [
+      { q:'상대가 살고 싶어 할 공간은?', opts:['햇살 드는 작은 집','창밖이 보이는 높은 집','숲속 오두막'] },
+      { q:'상대가 더 마음에 들어 할 그림은?', opts:['노을 지는 바다','별이 쏟아지는 밤','초록 들판과 나무'] },
+      { q:'상대가 하루를 보낸다면 더 좋아할 곳은?', opts:['미술관','한적한 서점','강가 산책로'] },
+      { q:'상대가 더 좋아할 것 같은 소리는?', opts:['빗소리','잔잔한 피아노','새소리'] }
+    ],
+    thought: [
+      { q:'상대가 초능력을 하나 얻는다면?', opts:['시간을 멈추기','하늘을 나는 것','마음을 읽는 것'] },
+      { q:'상대가 가장 중요하게 여길 가치는?', opts:['자유','다정함','성장'] },
+      { q:'상대가 갑자기 하루 휴가를 얻으면?', opts:['집에서 푹 쉬기','친구를 만나기','무작정 떠나기'] },
+      { q:'상대가 어려운 일을 만나면 먼저 할 행동은?', opts:['혼자 정리하기','누군가에게 말하기','일단 움직이기'] }
+    ]
+  };
+
+  const CAT = {
+    taste:   { label:'취향', sprite:'flower' },
+    sense:   { label:'감각', sprite:'house' },
+    thought: { label:'생각', sprite:'star' }
+  };
+
+  /* =========================================================
+     상태
+     ========================================================= */
+  let state = null;   // 게임 전체 상태
+  let prep = null;    // 답변 준비 화면 상태
+  let mission = null; // 현재 진행 중인 미션
+  let handoverNext = null;
+  let soundOn = true;
+  let actx = null;
+
+  const SCREENS = ['start','handover','prep','board','mission','result'];
+
+  /* =========================================================
+     사운드 (짧은 신호음)
+     ========================================================= */
+  function tone(freq, dur, type, gain, delay) {
+    if (!soundOn) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime + (delay || 0);
+      const osc = actx.createOscillator();
+      const g = actx.createGain();
+      osc.type = type || 'square';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(gain || 0.03, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(actx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    } catch (e) { /* 오디오 미지원 환경 무시 */ }
+  }
+
+  function sfx(type) {
+    const map = {
+      click:  [[520,0.05,'square',0.03,0]],
+      select: [[700,0.05,'square',0.03,0],[900,0.06,'square',0.02,0.05]],
+      open:   [[420,0.07,'triangle',0.035,0]],
+      win:    [[660,0.08,'square',0.03,0],[880,0.09,'square',0.03,0.08],[1180,0.12,'square',0.025,0.17]],
+      lose:   [[260,0.12,'sawtooth',0.025,0],[190,0.16,'sawtooth',0.02,0.1]],
+      bridge: [[523,0.1,'triangle',0.035,0],[659,0.1,'triangle',0.035,0.1],[784,0.14,'triangle',0.03,0.2],[1046,0.2,'triangle',0.02,0.32]]
+    };
+    (map[type] || []).forEach(function (n) { tone(n[0], n[1], n[2], n[3], n[4]); });
+  }
+
+  /* =========================================================
+     화면 전환
+     ========================================================= */
+  function showScreen(name) {
+    SCREENS.forEach(function (s) {
+      const el = document.getElementById('screen-' + s);
+      if (el) el.classList.toggle('active', s === name);
+    });
+    const topbar = document.getElementById('topbar');
+    topbar.classList.toggle('hidden', name === 'start');
+    if (name !== 'board') stopScene();
+    window.scrollTo(0, 0);
+  }
+
+  function render(name, html) {
+    const el = document.getElementById('screen-' + name);
+    el.innerHTML = html;
+    showScreen(name);
+  }
+
+  /* =========================================================
+     게임 시작 / 미션 준비
+     ========================================================= */
+  function buildMissions() {
+    return ['taste', 'sense', 'thought'].map(function (cat) {
+      let pool = BANK[cat].filter(function (q) { return !state.used.has(q.q); });
+      if (pool.length === 0) pool = BANK[cat].slice();
+      const q = pick(pool);
+      state.used.add(q.q);
+      return {
+        cat: cat,
+        q: q.q,
+        opts: q.opts.slice(),
+        choice: null,
+        reason: '',
+        owner: null,
+        attempted: false,
+        guess: null
+      };
+    });
+  }
+
+  function startGame() {
+    state = {
+      used: new Set(),
+      players: { A: { missions: [] }, B: { missions: [] } },
+      turn: 'A',
+      winner: null
+    };
+    state.players.A.missions = buildMissions();
+    state.players.B.missions = buildMissions();
+    prep = { player: 'A', idx: 0, choice: null, reason: '' };
+    mission = null;
+    renderStart();                    // 시작 화면을 다시 그려 두었다가
+    prepHandover('A');                // 바로 A 준비로 이동
+  }
+
+  function renderStart() {
+    render('start', '' +
+      '<div class="start-wrap">' +
+        '<p class="eyebrow">전통놀이 땅따먹기, 새롭게</p>' +
+        '<h1 class="game-title">너의 세계로</h1>' +
+        '<p class="game-sub">너의 세계를 알아갈수록, 우리의 세계는 넓어진다</p>' +
+        '<div class="duo">' +
+          '<div class="char-card card-a">' +
+            '<span class="char-frame">' + sprite('charA', 7) + '</span>' +
+            '<span class="char-info"><b>플레이어 A</b><small>따뜻한 노을빛 섬</small></span>' +
+          '</div>' +
+          '<div class="char-card card-b">' +
+            '<span class="char-frame">' + sprite('charB', 7) + '</span>' +
+            '<span class="char-info"><b>플레이어 B</b><small>맑은 물빛 섬</small></span>' +
+          '</div>' +
+        '</div>' +
+        '<ol class="rules">' +
+          '<li><span class="rule-num">1</span><div><b>서로의 질문 3개에 비공개로 답해요</b><small>상대에게는 보이지 않게, 한 명씩 준비해요</small></div></li>' +
+          '<li><span class="rule-num">2</span><div><b>번갈아 상대의 땅에 도전해요</b><small>3지선다에서 상대의 답을 맞히면 그 땅을 가져와요</small></div></li>' +
+          '<li><span class="rule-num">3</span><div><b>상대의 땅 3칸을 모두 가져오면 승리!</b><small>한 번 틀려도 다음 차례에 그 땅을 가져올 수 있어요</small></div></li>' +
+        '</ol>' +
+        '<button type="button" class="btn btn-primary btn-lg" data-act="start">탐험 시작</button>' +
+        '<p class="tiny">한 기기로 번갈아 플레이해요 · 약 3~4분</p>' +
+      '</div>');
+  }
+
+  function prepHandover(player) {
+    const isFirst = player === 'A';
+    render('handover', '' +
+      '<div class="handover-card">' +
+        '<div class="char-frame ' + (isFirst ? 'card-a' : 'card-b') + '">' + sprite('char' + player, 9) + '</div>' +
+        '<p class="eyebrow">답변 준비</p>' +
+        '<h2>플레이어 ' + player + '의 차례예요</h2>' +
+        '<div class="warn">' + other(player) + '는 잠깐 화면을 보지 않아 주세요</div>' +
+        '<p class="sub">' + player + '는 질문 3개에 <b>자신의 답</b>을 정합니다.<br>정답은 상대가 맞힐 때까지 보이지 않아요.</p>' +
+        '<button type="button" class="btn btn-primary" data-act="handover-go">' + player + ', 준비됐어요</button>' +
+      '</div>');
+    handoverNext = function () {
+      prep = { player: player, idx: 0, choice: null, reason: '' };
+      renderPrep();
+    };
+  }
+
+  function allReadyHandover() {
+    render('handover', '' +
+      '<div class="handover-card">' +
+        '<div class="duo-frame">' +
+          '<div class="char-frame card-a">' + sprite('charA', 7) + '</div>' +
+          '<div class="char-frame card-b">' + sprite('charB', 7) + '</div>' +
+        '</div>' +
+        '<p class="eyebrow">준비 완료</p>' +
+        '<h2>두 사람의 미션이<br>모두 준비됐어요</h2>' +
+        '<p class="sub">이제 서로의 섬을 탐험할 차례예요.<br>A부터 번갈아 미션에 도전합니다.</p>' +
+        '<button type="button" class="btn btn-primary" data-act="handover-go">게임판 열기</button>' +
+      '</div>');
+    handoverNext = function () { renderBoard(); };
+  }
+
+  function dotsHTML(idx) {
+    let html = '';
+    for (let i = 0; i < 3; i++) {
+      html += '<span class="dot ' + (i < idx ? 'done' : (i === idx ? 'now' : '')) + '"></span>';
+    }
+    return html;
+  }
+
+  function renderPrep() {
+    const p = prep.player;
+    const m = state.players[p].missions[prep.idx];
+    const cat = CAT[m.cat];
+    const isLast = prep.idx === 2;
+
+    const opts = m.opts.map(function (opt, i) {
+      return '<button type="button" class="opt' + (prep.choice === i ? ' sel' : '') + '" data-act="prep-pick" data-i="' + i + '">' +
+        '<span class="opt-key">' + 'ABC'[i] + '</span><span>' + esc(opt) + '</span>' +
+      '</button>';
+    }).join('');
+
+    render('prep', '' +
+      '<div class="wrap narrow">' +
+        '<div class="prep-head">' +
+          '<span class="who"><span class="badge badge-' + (p === 'A' ? 'a' : 'b') + '">' + p + '</span>미션 준비</span>' +
+          '<span class="dots">' + dotsHTML(prep.idx) + '</span>' +
+        '</div>' +
+        '<div class="privacy">' + other(p) + '는 잠깐 화면에서 눈을 떼 주세요</div>' +
+        '<div class="qcard">' +
+          '<span class="qcat">' + sprite(cat.sprite, 1) + ' ' + cat.label + ' 미션</span>' +
+          '<h2 class="qtext">' + esc(m.q) + '</h2>' +
+          '<div class="opts">' + opts + '</div>' +
+          '<label class="reason">' +
+            '<span>왜 이걸 골랐나요? <small>(선택 · 정답 공개 때 상대에게 보여요)</small></span>' +
+            '<input id="prep-reason" type="text" maxlength="40" placeholder="한 줄로 적어 보세요" value="' + esc(prep.reason) + '">' +
+          '</label>' +
+          '<button type="button" class="btn btn-primary btn-block" data-act="prep-confirm"' + (prep.choice === null ? ' disabled' : '') + '>' +
+            (isLast ? '답변 마치기' : '다음 질문') +
+          '</button>' +
+        '</div>' +
+      '</div>');
+  }
+
+  function confirmPrep() {
+    if (prep.choice === null) return;
+    const p = prep.player;
+    const m = state.players[p].missions[prep.idx];
+    m.choice = prep.choice;
+    m.reason = (prep.reason || '').trim().slice(0, 40);
+
+    prep.idx += 1;
+    prep.choice = null;
+    prep.reason = '';
+    sfx('select');
+
+    if (prep.idx < 3) {
+      renderPrep();
+    } else if (p === 'A') {
+      prepHandover('B');
+    } else {
+      allReadyHandover();
+    }
+  }
+
+  /* =========================================================
+     게임판 — 하늘에 뜬 두 섬
+     ========================================================= */
+  function takenCount(player) {
+    return state.players[other(player)].missions.filter(function (m) {
+      return m.owner === player;
+    }).length;
+  }
+
+  function plotHTML(p, m, i, isTarget) {
+    const cat = CAT[m.cat];
+    let cls = 'plot';
+    let label = '?';
+    let tag = '';
+
+    if (m.owner) {
+      cls += ' taken owner-' + m.owner;
+      label = m.opts[m.choice];
+      tag = m.owner + ' 땅';
+    } else if (m.attempted) {
+      cls += ' known' + (isTarget ? ' claim' : '');
+      label = m.opts[m.choice];
+      tag = isTarget ? '가져오기' : '알게 됨';
+    } else if (isTarget) {
+      cls += ' open';
+      tag = '도전';
+    } else {
+      cls += ' idle';
+    }
+
+    const spot = MARKER_SPOTS[p][i];
+    const style = 'left:' + spot.x + '%;top:' + spot.y + '%';
+    const inner =
+      '<span class="plot-cat">' + sprite(cat.sprite, 1) + cat.label + '</span>' +
+      '<span class="plot-body">' + esc(label) + '</span>' +
+      (tag ? '<span class="plot-tag">' + esc(tag) + '</span>' : '');
+
+    if (isTarget && !m.owner) {
+      return '<button type="button" class="' + cls + '" style="' + style + '" data-act="board-tile" data-i="' + i + '">' + inner + '</button>';
+    }
+    return '<div class="' + cls + '" style="' + style + '">' + inner + '</div>';
+  }
+
+  function plotsHTML(p, isTarget) {
+    return state.players[p].missions.map(function (m, i) {
+      return plotHTML(p, m, i, isTarget);
+    }).join('');
+  }
+
+  function renderBoard() {
+    const ch = state.turn;
+    const def = other(ch);
+    const aTaken = takenCount('A');
+    const bTaken = takenCount('B');
+    const chTaken = takenCount(ch);
+
+    render('board', '' +
+      '<div class="scene-page">' +
+        '<div class="scene-frame">' +
+          '<canvas id="sceneCanvas" class="scene-canvas" width="640" height="360"></canvas>' +
+          '<div class="scene-ui">' +
+            '<div class="hud">' +
+              '<span class="badge badge-' + (ch === 'A' ? 'a' : 'b') + '">' + ch + '</span>' +
+              '<div><b>' + ch + '의 차례</b>' +
+              '<small>' + def + '의 땅에서 한 칸을 노려요</small></div>' +
+              '<span class="hud-pips">' + [0,1,2].map(function (i) {
+                return '<i class="' + (i < chTaken ? 'on' : '') + '"></i>';
+              }).join('') + '</span>' +
+            '</div>' +
+            '<div class="isle-tag tag-a" style="left:19.5%;top:25%">A의 섬</div>' +
+            '<div class="isle-tag tag-b" style="left:80.5%;top:22.5%">B의 섬</div>' +
+            '<div class="score-sign">' +
+              '<div class="score-row">' +
+                '<span class="score-pill a">A <b>' + aTaken + '</b>/3</span>' +
+                '<span class="score-pill b">B <b>' + bTaken + '</b>/3</span>' +
+              '</div>' +
+              '<small>상대의 땅 3칸을 모두 가져오면 승리!</small>' +
+            '</div>' +
+            plotsHTML('A', def === 'A') +
+            plotsHTML('B', def === 'B') +
+          '</div>' +
+        '</div>' +
+        '<p class="scene-hint">내 차례에는 ' + def + '의 땅을 눌러요. 맞히면 그 땅이 내 것이 되고, 틀려도 다음 차례에 다시 가져올 수 있어요.</p>' +
+      '</div>');
+
+    startScene();
+  }
+
+  /* =========================================================
+     미션 진행
+     ========================================================= */
+  function renderMission() {
+    const def = mission.defender;
+    const ch = state.turn;
+    const m = state.players[def].missions[mission.idx];
+    const cat = CAT[m.cat];
+    const answered = mission.answered;
+    const correct = answered && m.guess === m.choice;
+
+    const opts = m.opts.map(function (opt, i) {
+      let cls = 'opt';
+      let mark = '';
+      if (answered) {
+        if (i === m.choice) { cls += ' is-answer'; mark = '<span class="mark">' + def + '의 답</span>'; }
+        if (i === m.guess && i !== m.choice) cls += ' is-wrong';
+        if (i === m.guess) {
+          cls += ' is-guess';
+          if (i !== m.choice) mark = '<span class="mark">내 선택</span>';
+        }
+      }
+      return '<button type="button" class="' + cls + '"' +
+        (answered ? ' disabled' : ' data-act="mission-answer" data-i="' + i + '"') + '>' +
+        '<span class="opt-key">' + 'ABC'[i] + '</span><span>' + esc(opt) + '</span>' + mark +
+      '</button>';
+    }).join('');
+
+    const reveal = answered
+      ? '<div class="reveal ' + (correct ? '' : 'no') + '">' +
+          '<h3>' + (correct ? '정답이에요! 땅을 가져왔어요' : '아쉽지만, 알게 됐어요') + '</h3>' +
+          '<p>' + def + '의 답은 <b>' + esc(m.opts[m.choice]) + '</b>' +
+            (correct ? ' — 이 땅은 이제 ' + ch + '의 것이에요.' : ' — 아직 ' + def + '의 땅이에요.') + '</p>' +
+          (m.reason ? '<p class="reason-quote">“' + esc(m.reason) + '” <span>— ' + def + '</span></p>' : '') +
+          '<p class="tiny">' + (correct ? '상대의 땅 한 칸을 가져왔어요.' : '다음 차례에 이 땅을 가져올 수 있어요.') + '</p>' +
+        '</div>'
+      : '<p class="hint">' + ch + ', ' + def + '의 답이라고 생각하는 것을 골라 주세요.</p>';
+
+    render('mission', '' +
+      '<div class="wrap narrow">' +
+        '<div class="mission-top">' +
+          '<span class="badge badge-' + (ch === 'A' ? 'a' : 'b') + '">' + ch + '</span>' +
+          '<span class="arrow">→</span>' +
+          '<span class="mission-target">' + sprite('char' + def, 2) + def + '의 땅</span>' +
+          '<span class="mission-cat">' + cat.label + '</span>' +
+        '</div>' +
+        '<div class="qcard">' +
+          '<span class="qcat">' + sprite(cat.sprite, 1) + ' ' + def + '의 ' + cat.label + ' 미션</span>' +
+          '<h2 class="qtext">' + esc(m.q) + '</h2>' +
+          '<div class="opts">' + opts + '</div>' +
+          reveal +
+        '</div>' +
+        (answered ? '<div style="margin-top:16px"><button type="button" class="btn btn-primary btn-block" data-act="mission-continue">게임판으로</button></div>' : '') +
+      '</div>');
+  }
+
+  function answerMission(i) {
+    if (mission.answered) return;
+    const def = mission.defender;
+    const m = state.players[def].missions[mission.idx];
+    m.attempted = true;
+    m.guess = i;
+    if (m.choice === i) {
+      m.owner = state.turn;
+      sfx('win');
+    } else {
+      sfx('lose');
+    }
+    mission.answered = true;
+    renderMission();
+  }
+
+  function endTurn() {
+    const ch = state.turn;
+    const def = other(ch);
+    const allTaken = state.players[def].missions.every(function (m) {
+      return m.owner === ch;
+    });
+    mission = null;
+    if (allTaken) {
+      state.winner = ch;
+      sfx('win');
+      renderResult();
+      return;
+    }
+    state.turn = def;
+    sfx('click');
+    renderBoard();
+  }
+
+  function continueMission() {
+    endTurn();
+  }
+
+  /* 이미 알게 된 땅 가져오기 */
+  function renderClaim() {
+    const def = mission.defender;
+    const ch = state.turn;
+    const m = state.players[def].missions[mission.idx];
+    const cat = CAT[m.cat];
+
+    const opts = m.opts.map(function (opt, i) {
+      let cls = 'opt';
+      let mark = '';
+      if (i === m.choice) { cls += ' is-answer'; mark = '<span class="mark">' + def + '의 답</span>'; }
+      if (i === m.guess && i !== m.choice) { cls += ' is-wrong'; mark = '<span class="mark">지난 선택</span>'; }
+      return '<button type="button" class="' + cls + '" disabled>' +
+        '<span class="opt-key">' + 'ABC'[i] + '</span><span>' + esc(opt) + '</span>' + mark +
+      '</button>';
+    }).join('');
+
+    render('mission', '' +
+      '<div class="wrap narrow">' +
+        '<div class="mission-top">' +
+          '<span class="badge badge-' + (ch === 'A' ? 'a' : 'b') + '">' + ch + '</span>' +
+          '<span class="arrow">→</span>' +
+          '<span class="mission-target">' + sprite('char' + def, 2) + def + '의 땅</span>' +
+          '<span class="mission-cat">이미 알게 된 땅</span>' +
+        '</div>' +
+        '<div class="qcard">' +
+          '<span class="qcat">' + sprite(cat.sprite, 1) + ' ' + def + '의 ' + cat.label + ' 미션</span>' +
+          '<h2 class="qtext">' + esc(m.q) + '</h2>' +
+          '<div class="opts">' + opts + '</div>' +
+          (m.reason ? '<p style="margin-top:14px;padding:10px 12px;background:var(--paper-2);border-left:5px solid var(--gold-dark);border-radius:4px;font-style:italic;font-size:13px;font-weight:700;line-height:1.6">“' + esc(m.reason) + '” <span style="font-style:normal;color:var(--ink-soft);font-size:11px">— ' + def + '</span></p>' : '') +
+          '<p class="hint">이 땅의 답은 이미 알고 있어요. 이번 차례에 가져올까요?</p>' +
+        '</div>' +
+        '<div style="margin-top:16px;display:grid;gap:8px">' +
+          '<button type="button" class="btn btn-primary btn-block" data-act="claim-take">이 땅 가져오기</button>' +
+          '<button type="button" class="btn btn-block" data-act="mission-back">다른 땅 고르기</button>' +
+        '</div>' +
+      '</div>');
+  }
+
+  function claimTake() {
+    if (!mission) return;
+    const m = state.players[mission.defender].missions[mission.idx];
+    m.owner = state.turn;
+    sfx('win');
+    endTurn();
+  }
+
+  function missionBack() {
+    mission = null;
+    sfx('click');
+    renderBoard();
+  }
+
+  /* =========================================================
+     결과
+     ========================================================= */
+  function learnedList(player, otherPlayer) {
+    const missions = state.players[otherPlayer].missions;
+    return missions.map(function (m) {
+      let status, cls;
+      if (m.owner === player) { status = '땅 획득'; cls = 'won'; }
+      else if (m.attempted) { status = '알게 됨'; cls = 'known'; }
+      else { status = '몰랐던 땅'; cls = 'known'; }
+      return '<li>' +
+        '<span class="lq">' + esc(m.q) + '</span>' +
+        '<span class="la">' + esc(m.opts[m.choice]) + '</span>' +
+        '<span class="lbadge ' + cls + '">' + status + '</span>' +
+      '</li>';
+    }).join('');
+  }
+
+  function renderResult() {
+    const winner = state.winner || 'A';
+    const loser = other(winner);
+    const aWon = takenCount('A');
+    const bWon = takenCount('B');
+
+    render('result', '' +
+      '<div class="result-wrap">' +
+        '<p class="eyebrow">게임 종료</p>' +
+        '<h2 class="result-title">' + winner + '의 승리!</h2>' +
+        '<p class="result-sub">' + loser + '의 땅을 모두 가져왔어요.<br>' + loser + '의 세계를 전부 알게 되었습니다.</p>' +
+
+        '<div class="result-scene"><canvas id="resultCanvas" width="640" height="360"></canvas></div>' +
+
+        '<div class="stats">' +
+          '<div class="stat"><span class="badge badge-a">A</span>가져온 땅 <b>' + aWon + '</b> / 3</div>' +
+          '<div class="stat"><span class="badge badge-b">B</span>가져온 땅 <b>' + bWon + '</b> / 3</div>' +
+        '</div>' +
+
+        '<div class="learned-grid">' +
+          '<div class="learned-col">' +
+            '<h3><span class="badge badge-a">A</span>B에 대해 알게 된 것</h3>' +
+            '<ul>' + learnedList('A', 'B') + '</ul>' +
+          '</div>' +
+          '<div class="learned-col">' +
+            '<h3><span class="badge badge-b">B</span>A에 대해 알게 된 것</h3>' +
+            '<ul>' + learnedList('B', 'A') + '</ul>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="ending">' +
+          '<p>처음에는 서로 다른 두 세계였습니다.</p>' +
+          '<p>서로의 취향을 알아가고, 생각을 나누며,</p>' +
+          '<p>우리만의 새로운 세계를 만들었습니다.</p>' +
+        '</div>' +
+        '<p class="final-line">너의 세계를 알아가는 동안,<br>우리의 세계가 만들어졌습니다.</p>' +
+
+        '<div class="replay-row">' +
+          '<button type="button" class="btn btn-primary" data-act="replay">다시 플레이</button>' +
+        '</div>' +
+        '<p class="tiny">전통놀이 땅따먹기에서 출발한 2인용 미니게임</p>' +
+      '</div>');
+
+    paintResultScene();
+  }
+
+  /* =========================================================
+     이벤트
+     ========================================================= */
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.getAttribute('data-act');
+
+    switch (act) {
+      case 'start':
+        sfx('click');
+        startGame();
+        break;
+
+      case 'handover-go':
+        sfx('click');
+        if (handoverNext) handoverNext();
+        break;
+
+      case 'prep-pick': {
+        if (!prep) break;
+        prep.choice = parseInt(el.getAttribute('data-i'), 10);
+        sfx('click');
+        renderPrep();
+        break;
+      }
+
+      case 'prep-confirm':
+        confirmPrep();
+        break;
+
+      case 'board-tile': {
+        const i = parseInt(el.getAttribute('data-i'), 10);
+        const def = other(state.turn);
+        const m = state.players[def].missions[i];
+        if (!m || m.owner) break;
+        if (m.attempted) {
+          mission = { defender: def, idx: i, claim: true };
+          sfx('open');
+          renderClaim();
+        } else {
+          mission = { defender: def, idx: i, claim: false };
+          sfx('open');
+          renderMission();
+        }
+        break;
+      }
+
+      case 'mission-answer':
+        answerMission(parseInt(el.getAttribute('data-i'), 10));
+        break;
+
+      case 'mission-continue':
+        continueMission();
+        break;
+
+      case 'claim-take':
+        claimTake();
+        break;
+
+      case 'mission-back':
+        missionBack();
+        break;
+
+      case 'replay':
+        sfx('click');
+        startGame();
+        break;
+
+      case 'restart':
+        if (window.confirm('처음부터 새로 시작할까요?')) {
+          sfx('click');
+          startGame();
+        }
+        break;
+
+      case 'sound':
+        soundOn = !soundOn;
+        document.getElementById('soundBtn').textContent = soundOn ? '♪ 켜짐' : '♪ 꺼짐';
+        if (soundOn) sfx('click');
+        break;
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'prep-reason') {
+      prep.reason = e.target.value;
+    }
+  });
+
+  /* =========================================================
+     초기화
+     ========================================================= */
+  function buildSkyLayer() {
+    const el = document.getElementById('skyLayer');
+    if (!el) return;
+    const conf = [
+      { top: '9%', dur: 95, delay: -10, s: 4, op: 0.7 },
+      { top: '24%', dur: 125, delay: -55, s: 3, op: 0.55 },
+      { top: '58%', dur: 145, delay: -90, s: 5, op: 0.5 },
+      { top: '76%', dur: 115, delay: -30, s: 3, op: 0.45 }
+    ];
+    el.innerHTML = conf.map(function (c) {
+      return '<div class="sky-cloud" style="top:' + c.top + ';opacity:' + c.op +
+        ';animation-duration:' + c.dur + 's;animation-delay:' + c.delay + 's">' +
+        sprite('cloudBig', c.s) + '</div>';
+    }).join('');
+  }
+
+  buildSkyLayer();
+  renderStart();
+  showScreen('start');
+})();
+</script>
+</body>
+</html>

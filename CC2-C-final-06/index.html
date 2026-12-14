@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>시선 (GAZE)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="lib/p5.min.js"></script>
+  <script defer src="sketch.js"></script>
+</head>
+<body>
+  <main id="game" aria-label="시선 게임 화면"></main>
+
+  <div id="startScreen" class="overlay">
+    <section class="card">
+      <div class="banner"><h1>시선</h1></div>
+      <div class="cardBody">
+        <p class="sub">무궁화 꽃이 피었습니다 · 조선의 밤숲</p>
+        <p class="story">
+          어두운 숲의 시선이 당신의 이름을 감시합니다.<br>
+          눈이 감긴 틈에 이름 조각을 모아, 잃어버린 이름을 되찾으세요.
+        </p>
+
+        <div class="nameRow">
+          <label for="nameInput">당신의 이름</label>
+          <input id="nameInput" type="text" maxlength="4" autocomplete="off"
+                 spellcheck="false" placeholder="우현" aria-describedby="nameError">
+          <p id="nameError" class="error" role="status"></p>
+        </div>
+
+        <div class="roles">
+          <div class="role">
+            <strong>P1 · 관찰자</strong>
+            <span><b>A</b> 키로 눈을 뜨고 감습니다. 최대 10초 동안 뜰 수 있고, 언제든 다시 감을 수 있습니다.</span>
+          </div>
+          <div class="role">
+            <strong>P2 · 백성</strong>
+            <span>눈이 감긴 동안만 <b>← →</b>로 이동해 이름 조각을 모읍니다.</span>
+          </div>
+        </div>
+
+        <p class="warn">3분 안에 이름을 완성하세요. 시선 앞에서 움직이면 남은 시간 -10초.</p>
+
+        <button id="startBtn" disabled>숲으로 들어가기</button>
+        <p class="hint">이름 2~4글자 · M 키로 소리 끄기</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="endScreen" class="overlay hidden">
+    <section class="card">
+      <div class="banner"><h2 id="endTitle">…</h2></div>
+      <div class="cardBody">
+        <p id="endText" class="story"></p>
+        <p id="endName" class="endName"></p>
+        <p id="endStats" class="stats"></p>
+        <div class="buttonRow">
+          <button id="restartBtn">다시 도전</button>
+          <button id="changeNameBtn" class="ghost">이름 바꾸기</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

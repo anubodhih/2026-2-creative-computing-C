@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>땅 차지하기 — 2인 대전</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ===== 게임 스테이지 ===== -->
+    <div id="stage">
+      <canvas id="map"></canvas>
+
+      <!-- HUD -->
+      <div class="hud">
+        <div class="hud-top">
+          <div class="hud-title">
+            <span class="logo">▦</span>
+            <div>
+              <h1>땅 차지하기</h1>
+              <p>2인 대전 · 3분</p>
+            </div>
+          </div>
+          <div class="clock-wrap">
+            <span>남은 시간</span>
+            <b id="clock">03:00</b>
+          </div>
+          <button id="menuBtn" class="ghost-btn" type="button">새 게임</button>
+        </div>
+
+        <div class="score-card side-left" id="card0">
+          <div class="sc-head">
+            <span class="sc-dot" id="dot0"></span>
+            <span class="sc-name" id="pname0">플레이어 1</span>
+            <span class="sc-key">WASD</span>
+          </div>
+          <div class="sc-count"><b id="pc0">0</b><span>칸</span><em id="pa0">0㎡</em></div>
+          <div class="sc-bar"><i id="bar0"></i></div>
+        </div>
+
+        <div class="score-card side-right" id="card1">
+          <div class="sc-head">
+            <span class="sc-dot" id="dot1"></span>
+            <span class="sc-name" id="pname1">플레이어 2</span>
+            <span class="sc-key">방향키</span>
+          </div>
+          <div class="sc-count"><b id="pc1">0</b><span>칸</span><em id="pa1">0㎡</em></div>
+          <div class="sc-bar"><i id="bar1"></i></div>
+        </div>
+
+        <div class="legend" id="legend">
+          <span class="lg p1">● P1 WASD</span>
+          <span class="lg p2">● P2 방향키</span>
+          <span class="lg">동시 점령 → 붉은 굳은 돌</span>
+          <span class="lg">상대 밟기 → 시작점 귀환</span>
+        </div>
+
+        <div class="event-banner" id="eventBanner"></div>
+      </div>
+    </div>
+
+    <!-- ===== 색 선택 / 시작 ===== -->
+    <div class="overlay" id="setup">
+      <div class="setup-card">
+        <p class="kicker">2인 대전 · 3분</p>
+        <h1 class="setup-title">땅 차지하기</h1>
+        <p class="setup-sub">색을 고르고, 지도 위 땅을 가장 많이 차지하세요</p>
+
+        <div class="players">
+          <div class="pcard" data-p="0">
+            <div class="phead">
+              <span class="pnum p1">P1</span>
+              <input id="name0" class="name-input" maxlength="8" value="플레이어 1" />
+            </div>
+            <div class="swatches" id="sw0"></div>
+            <p class="keys">이동 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></p>
+          </div>
+
+          <div class="pcard" data-p="1">
+            <div class="phead">
+              <span class="pnum p2">P2</span>
+              <input id="name1" class="name-input" maxlength="8" value="플레이어 2" />
+            </div>
+            <div class="swatches" id="sw1"></div>
+            <p class="keys">이동 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></p>
+          </div>
+        </div>
+
+        <div class="rules2">
+          <span>⏱ 3분</span>
+          <span>같은 칸 <b>동시 점령</b> → 붉은 돌 + 둘 다 정지</span>
+          <span>상대를 밟으면 <b>시작점으로</b></span>
+          <span>최다 영토 우승 → <b>선물 추첨</b></span>
+        </div>
+
+        <button id="startBtn" class="big-btn" type="button">게임 시작</button>
+      </div>
+    </div>
+
+    <!-- ===== 결과 발표 ===== -->
+    <div class="overlay stage-dark hidden" id="reveal">
+      <div class="reveal-inner">
+        <p class="kicker">3분의 하루가 끝났습니다</p>
+        <p class="reveal-label">우승자</p>
+        <h2 id="winnerName" class="winner-name">-</h2>
+        <p id="winnerArea" class="winner-area"></p>
+        <div id="finalBars" class="final-bars"></div>
+        <button id="toRaffle" class="big-btn gold" type="button">선물 추첨 ▶</button>
+      </div>
+    </div>
+
+    <!-- ===== 추첨 연출 ===== -->
+    <div class="overlay stage-dark hidden" id="raffle">
+      <div class="raffle-inner">
+        <p class="kicker" id="raffleKicker">우승자님의</p>
+        <h2 class="raffle-title">선물 추첨</h2>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer">▼</div>
+          <canvas id="wheel" width="480" height="480"></canvas>
+        </div>
+        <div id="giftReveal" class="gift-reveal"></div>
+        <button id="closeRaffle" class="big-btn gold hidden" type="button">한 판 더</button>
+      </div>
+    </div>
+
+    <!-- 색종이 효과 -->
+    <canvas id="fx"></canvas>
+
+    <script src="app.js"></script>
+  </body>
+</html>

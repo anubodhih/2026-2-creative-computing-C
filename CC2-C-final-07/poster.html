@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>설날 떡국 피하기 — 포스터 생성</title>
+<style>
+  html, body { margin: 0; background: #04060f; color: #f7ecd6; font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  .stage { width: 720px; margin: 0 auto; padding: 24px 0 60px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .status { text-align: center; font-size: 13px; color: #8f97b9; margin-top: 14px; }
+  .status b { color: #7cec9f; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="poster" width="1200" height="1800"></canvas>
+  <p class="status" id="status">렌더링 중…</p>
+</div>
+<script>
+// ------------------------------------------------------------------ sprites
+const PAL = {
+  k: "#2a1f2e", h: "#2b2038", n: "#e8e2ef", s: "#f4c9a0", e: "#2a1f2e",
+  S: "#e79a79", w: "#fff6e4", j: "#d9482f", J: "#a63224", y: "#f2c14e",
+  p: "#3d4a78", c: "#f4ead8", o: "#3a2a2a", t: "#fff8e8", r: "#c8452f",
+  b: "#8fb3d9", g: "#f2c14e",
+};
+
+const BOY_MAP = [
+  "......khhk......",
+  ".....khhhhk.....",
+  "....khhhhhhk....",
+  "....khsssshk....",
+  "....khsesesh....",
+  "....khsssssh....",
+  ".....kssssk.....",
+  "....kjjjjjjk....",
+  "...kjjjyyjjjk...",
+  "..ksjjjyyjjjsk..",
+  "..ksjjjjjjjjsk..",
+  "...kjjjjjjjjk...",
+  "....kppppppk....",
+  "....kppppppk....",
+  "....kppppppk....",
+  "....kppppppk....",
+  "....kpp..ppk....",
+  "....kpp..ppk....",
+  "....kpp..ppk....",
+  "....kpp..ppk....",
+  "....kkk..kkk....",
+  "....kkk..kkk....",
+];
+
+const GIRL_MAP = [
+  "......khhk......",
+  ".....khhhhk.....",
+  "....khhhhhhk....",
+  "....khsssshk....",
+  "....khsesesh....",
+  "....khsssssh....",
+  ".....kssssk.....",
+  "....kjjjjjjk....",
+  "...kjjjyyjjjk...",
+  "..ksjjjyyjjjsk..",
+  "..ksjjjjjjjjsk..",
+  "...kjjjjjjjjk...",
+  "...kppppppppk...",
+  "..kppppppppppk..",
+  "..kppppppppppk..",
+  "..kppppppppppk..",
+  "..kppppppppppk..",
+  "..kppppppppppk..",
+  "...kppppppppk...",
+  "....kppppppk....",
+  "....kkk..kkk....",
+  "...kkkk..kkkk...",
+];
+
+const GRANDMA_MAP = [
+  "..........nnnn............",
+  ".........nnnnnn...........",
+  "........nnnnnnnn..........",
+  "........nnssssnn..........",
+  "........nssssssn..........",
+  "........nseSSesn..........",
+  "........nssssssn..........",
+  ".........nswwsn...........",
+  "..........ssss............",
+  "..........kkkk............",
+  "......jjjjjjjjjjjj........",
+  ".....jjjjjjjjjjjjjj.......",
+  "....jjjyyyyyyyyjjjj.......",
+  "...sjjjyyyyyyyyjjjs.......",
+  "...sjjjyyyyyyyyjjjs.......",
+  "...sjjjjjjjjjjjjjjs.......",
+  "....jjjjjjjjjjjjjj........",
+  ".....cccccccccccc.........",
+  "....cccccccccccccc........",
+  "....cccccccccccccc........",
+  "....cccccccccccccc........",
+  "....cccccccccccccc........",
+  "....cccccccccccccc........",
+  ".....cccccccccccc.........",
+  "......cccccccccc..........",
+  "......cccccccccc..........",
+  ".....kkkkkkkkkkkk.........",
+];
+
+const BOWL_MAP = [
+  "..............",
+  "..oooooooooo..",
+  ".owwwwwwwwwwo.",
+  ".owststststwo.",
+  ".owststststwo.",
+  ".owwwwwwwwwwo.",
+  "..orrrrrrrro..",
+  "...oooooooo...",
+  "....oooooo....",
+  "..............",
+];
+
+const POT_MAP = [
+  "......................",
+  "....oooooooooooooo....",
+  "...osssssssssssssso...",
+  "..osststststststtsso..",
+  "..osssssssssssssssso..",
+  ".oooooooooooooooooooo.",
+  ".orrrrrrrrrrrrrrrrrro.",
+  ".orrggggggggggggggrro.",
+  ".orrrrrrrrrrrrrrrrrro.",
+  ".oooooooooooooooooooo.",
+  "..oooooooooooooooooo..",
+  "...oooooooooooooooo...",
+  "....oooooooooooooo....",
+  "......................",
+  "......................",
+];
+
+const GIRL_PAL = { ...PAL, j: "#3f9c8d", J: "#2c6f66", p: "#4a4f8a", y: "#fff4d6" };
+
+function makeSprite(rows, pal) {
+  const w = Math.max(...rows.map((r) => r.length));
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = rows.length;
+  const x = c.getContext("2d");
+  for (let r = 0; r < rows.length; r++) {
+    for (let col = 0; col < rows[r].length; col++) {
+      const ch = rows[r][col];
+      if (ch === "." || ch === " ") continue;
+      x.fillStyle = pal[ch] || "#ff00ff";
+      x.fillRect(col, r, 1, 1);
+    }
+  }
+  return c;
+}
+
+const S = {
+  boy: makeSprite(BOY_MAP, PAL),
+  girl: makeSprite(GIRL_MAP, GIRL_PAL),
+  grandma: makeSprite(GRANDMA_MAP, PAL),
+  bowl: makeSprite(BOWL_MAP, PAL),
+  pot: makeSprite(POT_MAP, PAL),
+};
+
+// ------------------------------------------------------------------ helpers
+const poster = document.getElementById("poster");
+const P = poster.getContext("2d");
+
+function seeded(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function sprite(ctx, spr, x, y, scale = 2, flip = false) {
+  ctx.imageSmoothingEnabled = false;
+  if (flip) {
+    ctx.save();
+    ctx.translate(Math.round(x) + spr.width * scale, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(spr, 0, Math.round(y), spr.width * scale, spr.height * scale);
+    ctx.restore();
+  } else {
+    ctx.drawImage(spr, Math.round(x), Math.round(y), spr.width * scale, spr.height * scale);
+  }
+}
+
+// ------------------------------------------------------------------ art (600 x 900)
+function makeArt() {
+  const c = document.createElement("canvas");
+  c.width = 600;
+  c.height = 900;
+  const A = c.getContext("2d");
+  A.imageSmoothingEnabled = false;
+
+  const px = (x, y, w, h, col) => {
+    A.fillStyle = col;
+    A.fillRect(Math.round(x), Math.round(y), w, h);
+  };
+
+  const pixelCircle = (cx, cy, r, col) => {
+    A.fillStyle = col;
+    for (let dy = -r; dy <= r; dy++) {
+      const hw = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+      A.fillRect(Math.round(cx - hw), Math.round(cy + dy), hw * 2 + 1, 1);
+    }
+  };
+
+  const steppedHill = (cx, baseY, w, h, col) => {
+    A.fillStyle = col;
+    for (let i = 0; i < h; i += 3) {
+      const ww = Math.round((w * (1 - i / h)) / 4) * 4;
+      A.fillRect(Math.round(cx - ww / 2), baseY - i - 3, ww, 3);
+    }
+  };
+
+  const cloud = (cx, cy, s, alpha) => {
+    A.fillStyle = `rgba(159,180,230,${alpha})`;
+    for (const [ox, oy, rx, ry] of [
+      [0, 0, 58, 11], [-28, 3, 32, 8], [30, 2, 30, 7], [4, -7, 26, 7],
+    ]) {
+      for (let dy = -ry * s; dy <= ry * s; dy++) {
+        const t = dy / (ry * s);
+        const hw = rx * s * Math.sqrt(Math.max(0, 1 - t * t));
+        A.fillRect(Math.round(cx + ox * s - hw), Math.round(cy + oy * s + dy), Math.round(hw * 2), 1);
+      }
+    }
+  };
+
+  const steam = (x, y, s, count) => {
+    for (let i = 0; i < count; i++) {
+      const p = (i / count) * 0.9 + 0.1;
+      A.fillStyle = `rgba(255,246,228,${0.4 * (1 - p)})`;
+      A.fillRect(
+        Math.round(x + Math.sin(p * 6 + i) * 5 * s),
+        Math.round(y - p * 34 * s),
+        Math.max(1, Math.round(2 * s)),
+        Math.max(1, Math.round(3 * s))
+      );
+    }
+  };
+
+  const glow = (cx, cy, r0, r1, col0, col1) => {
+    const g = A.createRadialGradient(cx, cy, r0, cx, cy, r1);
+    g.addColorStop(0, col0);
+    g.addColorStop(1, col1);
+    A.fillStyle = g;
+    A.fillRect(cx - r1, cy - r1, r1 * 2, r1 * 2);
+  };
+
+  // sky
+  const sky = A.createLinearGradient(0, 0, 0, 760);
+  sky.addColorStop(0, "#050917");
+  sky.addColorStop(0.45, "#0f1830");
+  sky.addColorStop(0.75, "#1a2442");
+  sky.addColorStop(1, "#243356");
+  A.fillStyle = sky;
+  A.fillRect(0, 0, 600, 900);
+
+  // stars
+  const rnd = seeded(20261208);
+  for (let i = 0; i < 170; i++) {
+    const x = Math.floor(rnd() * 600);
+    const y = Math.floor(rnd() * 660);
+    const a = 0.15 + rnd() * 0.65;
+    px(x, y, rnd() < 0.18 ? 2 : 1, 1, `rgba(223,231,255,${a})`);
+  }
+
+  // moon
+  pixelCircle(474, 188, 82, "rgba(242,193,78,0.045)");
+  pixelCircle(474, 188, 54, "rgba(242,193,78,0.07)");
+  pixelCircle(474, 188, 38, "#f4e0a8");
+  pixelCircle(486, 178, 33, "#080d1e");
+  pixelCircle(468, 200, 4, "rgba(205,180,120,0.5)");
+
+  // hills
+  steppedHill(110, 700, 380, 86, "#121b36");
+  steppedHill(500, 700, 320, 64, "#16203e");
+
+  // warm glow behind the yard
+  glow(300, 690, 20, 320, "rgba(242,193,78,0.10)", "rgba(242,193,78,0)");
+  glow(172, 250, 20, 160, "rgba(242,193,78,0.13)", "rgba(242,193,78,0)");
+
+  // hanok wall
+  A.fillStyle = "#221a2c";
+  A.fillRect(0, 596, 600, 124);
+  px(0, 596, 600, 4, "#34263c");
+  for (let x = 0; x < 600; x += 12) {
+    px(x, 588, 8, 6, "#2c2338");
+    px(x + 1, 588, 6, 1, "#3b3049");
+  }
+
+  const windows = [[40, 618, 140, 70], [230, 618, 120, 70], [410, 618, 150, 70]];
+  for (const [wx, wy, ww, wh] of windows) {
+    px(wx, wy, ww, wh, "#332a40");
+    px(wx + 2, wy + 2, ww - 4, wh - 4, "#3d3349");
+    A.fillStyle = "rgba(242,193,78,0.12)";
+    A.fillRect(wx + 4, wy + 4, ww - 8, wh - 8);
+    for (let x = wx + 12; x < wx + ww - 2; x += 14) px(x, wy + 2, 1, wh - 4, "#5a4a61");
+    for (let y = wy + 12; y < wy + wh - 2; y += 12) px(wx + 2, y, ww - 4, 1, "#5a4a61");
+  }
+
+  // 색동
+  const stripes = ["#d9482f", "#3f7fbf", "#f2c14e", "#5ab0a0"];
+  for (let i = 0; i < 4; i++) px(196 + i * 5, 606, 5, 8, stripes[i]);
+  for (let i = 0; i < 4; i++) px(288 + i * 5, 606, 5, 8, stripes[3 - i]);
+
+  // dim the wall so the characters pop
+  A.fillStyle = "rgba(4,6,14,0.4)";
+  A.fillRect(0, 588, 600, 132);
+
+  // ground
+  px(0, 720, 600, 180, "#cbd7ee");
+  px(0, 720, 600, 4, "#eef4fd");
+  for (let x = 0; x < 600; x += 18) {
+    const bump = (x * 7) % 4;
+    px(x, 716 - bump, 11, bump + 4, "#cbd7ee");
+  }
+  px(0, 734, 600, 5, "rgba(167,181,211,0.45)");
+
+  // lanterns
+  const lantern = (x, y) => {
+    px(x, 150, 1, y - 158, "#4a3b4e");
+    pixelCircle(x, y, 26, "rgba(224,90,69,0.08)");
+    pixelCircle(x, y, 15, "#b6432f");
+    px(x - 11, y - 4, 22, 4, "#e8845f");
+    px(x - 13, y + 9, 26, 2, "#f2c14e");
+    px(x - 2, y + 13, 4, 9, "#f2c14e");
+    px(x - 5, y + 22, 10, 2, "#d9a13c");
+  };
+  lantern(30, 250);
+  lantern(570, 236);
+
+  // grandma (4x)
+  cloud(172, 300, 2, 0.13);
+  sprite(A, S.grandma, 120, 186, 4);
+  px(216, 236, 52, 3, "#c99a2e");
+  px(216, 239, 52, 3, "#f2c14e");
+  pixelCircle(274, 242, 8, "#4a3a4e");
+  pixelCircle(274, 242, 6, "#fff4d6");
+  steam(274, 226, 1.6, 5);
+
+  // pot
+  sprite(A, S.pot, 48, 316, 3);
+  steam(74, 304, 2.6, 6);
+  steam(104, 314, 1.6, 4);
+
+  // falling bowls (varied scale for depth)
+  const bowls = [
+    [250, 318, 3], [322, 346, 3], [204, 372, 3], [292, 402, 3],
+    [392, 426, 3], [156, 448, 3], [332, 468, 3], [242, 496, 4],
+    [436, 514, 3], [112, 532, 3], [352, 552, 4], [252, 574, 4],
+    [480, 588, 3], [64, 606, 3], [306, 610, 4],
+  ];
+  for (let i = 0; i < bowls.length; i++) {
+    const [bx, by, bs] = bowls[i];
+    // falling streak
+    A.fillStyle = "rgba(255,246,228,0.10)";
+    A.fillRect(Math.round(bx + 7 * bs), Math.round(by - 26), 2, 22);
+    sprite(A, S.bowl, bx, by, bs);
+    if (i % 2 === 0) steam(bx + 7 * bs, by - 6, 0.9, 3);
+  }
+
+  // kids (4x)
+  A.fillStyle = "rgba(92,107,140,0.4)";
+  for (const [cx, rx] of [[162, 28], [442, 28]]) {
+    for (let dy = -2; dy <= 2; dy++) {
+      const hw = rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / 4));
+      A.fillRect(Math.round(cx - hw), 718 + dy, Math.round(hw * 2), 1);
+    }
+  }
+
+  sprite(A, S.boy, 130, 632, 4, true);
+  sprite(A, S.girl, 410, 632, 4, false);
+
+  // spoons
+  px(96, 688, 34, 3, "#c99a2e");
+  px(96, 691, 34, 3, "#f2c14e");
+  px(84, 682, 12, 8, "#fff4d6");
+  px(486, 684, 30, 3, "#c99a2e");
+  px(486, 687, 30, 3, "#f2c14e");
+  px(516, 678, 12, 8, "#fff4d6");
+
+  // sweat + motion
+  px(206, 648, 3, 6, "#8fb3d9");
+  px(486, 650, 3, 6, "#8fb3d9");
+  A.strokeStyle = "rgba(255,246,228,0.30)";
+  A.lineWidth = 2;
+  for (let i = 0; i < 4; i++) {
+    A.beginPath();
+    A.moveTo(112, 690 + i * 10);
+    A.lineTo(84, 696 + i * 10);
+    A.stroke();
+    A.beginPath();
+    A.moveTo(486, 690 + i * 10);
+    A.lineTo(514, 696 + i * 10);
+    A.stroke();
+  }
+
+  // snow
+  for (let i = 0; i < 110; i++) {
+    const x = Math.floor(rnd() * 600);
+    const y = Math.floor(rnd() * 900);
+    A.fillStyle = `rgba(242,246,255,${0.18 + rnd() * 0.55})`;
+    A.fillRect(x, y, rnd() < 0.22 ? 2 : 1, 1);
+  }
+
+  return c;
+}
+
+// ------------------------------------------------------------------ poster
+function draw() {
+  const art = makeArt();
+  P.clearRect(0, 0, 1200, 1800);
+  P.imageSmoothingEnabled = false;
+  P.drawImage(art, 0, 0, 1200, 1800);
+  P.imageSmoothingEnabled = true;
+
+  // vignette
+  const v = P.createRadialGradient(600, 860, 280, 600, 860, 1180);
+  v.addColorStop(0, "rgba(0,0,0,0)");
+  v.addColorStop(0.72, "rgba(2,4,12,0.16)");
+  v.addColorStop(1, "rgba(2,4,12,0.7)");
+  P.fillStyle = v;
+  P.fillRect(0, 0, 1200, 1800);
+
+  // top darkening for the title
+  const top = P.createLinearGradient(0, 0, 0, 430);
+  top.addColorStop(0, "rgba(3,5,14,0.82)");
+  top.addColorStop(0.6, "rgba(3,5,14,0.35)");
+  top.addColorStop(1, "rgba(3,5,14,0)");
+  P.fillStyle = top;
+  P.fillRect(0, 0, 1200, 430);
+
+  // grain
+  const rnd = seeded(77031);
+  for (let i = 0; i < 16000; i++) {
+    P.fillStyle = rnd() < 0.5 ? "rgba(255,255,255,0.022)" : "rgba(0,0,0,0.05)";
+    P.fillRect(Math.floor(rnd() * 1200), Math.floor(rnd() * 1800), 1, 1);
+  }
+
+  // gold frame
+  P.strokeStyle = "rgba(242,193,78,0.55)";
+  P.lineWidth = 2;
+  P.strokeRect(26, 26, 1148, 1748);
+  P.strokeStyle = "rgba(242,193,78,0.18)";
+  P.lineWidth = 1;
+  P.strokeRect(36, 36, 1128, 1728);
+
+  const corners = [[26, 26, 1, 1], [1174, 26, -1, 1], [26, 1774, 1, -1], [1174, 1774, -1, -1]];
+  P.strokeStyle = "rgba(242,193,78,0.9)";
+  P.lineWidth = 4;
+  for (const [x, y, sx, sy] of corners) {
+    P.beginPath();
+    P.moveTo(x, y + sy * 46);
+    P.lineTo(x, y);
+    P.lineTo(x + sx * 46, y);
+    P.stroke();
+  }
+
+  // eyebrow
+  P.textAlign = "center";
+  P.textBaseline = "middle";
+  P.fillStyle = "#f2c14e";
+  P.font = '700 22px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.letterSpacing = "7px";
+  P.fillText("설날 아침 · 2인 대결 아케이드", 600, 96);
+  P.letterSpacing = "0px";
+
+  // title
+  P.font = '900 100px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillStyle = "rgba(0,0,0,0.55)";
+  P.fillText("설날 떡국 피하기", 604, 194);
+  P.fillStyle = "#b98c2b";
+  P.fillText("설날 떡국 피하기", 601, 191);
+  P.fillStyle = "#fff6e4";
+  P.fillText("설날 떡국 피하기", 600, 189);
+
+  // subtitle
+  P.font = '500 27px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillStyle = "#c3cae2";
+  P.fillText("나이를 먹기 싫은 두 사람의 3분 떡국 대결", 600, 270);
+
+  // ornament
+  P.strokeStyle = "rgba(242,193,78,0.55)";
+  P.lineWidth = 1;
+  P.beginPath();
+  P.moveTo(430, 312);
+  P.lineTo(588, 312);
+  P.moveTo(612, 312);
+  P.lineTo(770, 312);
+  P.stroke();
+  P.fillStyle = "#f2c14e";
+  P.save();
+  P.translate(600, 312);
+  P.rotate(Math.PI / 4);
+  P.fillRect(-5, -5, 10, 10);
+  P.restore();
+
+  // grandma speech bubble
+  P.save();
+  P.fillStyle = "rgba(247,236,214,0.97)";
+  P.strokeStyle = "#2a1f2e";
+  P.lineWidth = 3;
+  // tail
+  P.beginPath();
+  P.moveTo(548, 520);
+  P.lineTo(486, 574);
+  P.lineTo(596, 526);
+  P.closePath();
+  P.fill();
+  P.stroke();
+  // body
+  roundRect(P, 456, 418, 364, 112, 26);
+  P.fill();
+  P.stroke();
+  P.fillStyle = "#2a1f2e";
+  P.font = '800 27px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillText("새해 복 많이 받으렴!", 638, 475);
+  P.restore();
+
+  // graphic seal
+  P.save();
+  P.translate(1042, 800);
+  P.rotate(-0.12);
+  P.fillStyle = "rgba(200,69,47,0.92)";
+  P.beginPath();
+  P.arc(0, 0, 66, 0, Math.PI * 2);
+  P.fill();
+  P.strokeStyle = "rgba(242,193,78,0.85)";
+  P.lineWidth = 2;
+  P.beginPath();
+  P.arc(0, 0, 58, 0, Math.PI * 2);
+  P.stroke();
+  P.fillStyle = "#fff4d6";
+  P.font = '900 36px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillText("3분", 0, -12);
+  P.font = '800 22px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillText("대결", 0, 24);
+  P.restore();
+
+  // panel
+  roundRect(P, 54, 1486, 1092, 252, 26);
+  P.fillStyle = "rgba(7,10,22,0.9)";
+  P.fill();
+  P.strokeStyle = "rgba(242,193,78,0.32)";
+  P.lineWidth = 1.5;
+  P.stroke();
+
+  P.textAlign = "center";
+  P.font = '900 42px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillStyle = "#f2c14e";
+  P.fillText("P1", 280, 1548);
+  P.fillStyle = "#7ad7c6";
+  P.fillText("P2", 920, 1548);
+
+  P.font = '700 22px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillStyle = "#e7e3f2";
+  P.fillText("A / D  이동", 280, 1592);
+  P.fillText("← / →  이동", 920, 1592);
+  P.fillText("SPACE  휘두르기", 280, 1622);
+  P.fillText("↑  휘두르기", 920, 1622);
+
+  P.font = '500 16px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillStyle = "#8f97b9";
+  P.fillText("빨간 저고리 · 하트 2칸", 280, 1656);
+  P.fillText("청록 저고리 · 하트 2칸", 920, 1656);
+
+  // VS
+  P.strokeStyle = "rgba(242,193,78,0.7)";
+  P.lineWidth = 2;
+  P.beginPath();
+  P.arc(600, 1592, 42, 0, Math.PI * 2);
+  P.stroke();
+  P.fillStyle = "rgba(242,193,78,0.08)";
+  P.fill();
+  P.font = '900 34px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillStyle = "#f2c14e";
+  P.fillText("VS", 600, 1594);
+
+  P.font = '800 24px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillStyle = "#f7ecd6";
+  P.fillText("3분 동안 떡국을 가장 많이 쳐낸 쪽 승리", 600, 1694);
+
+  P.font = '500 16px "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  P.fillStyle = "#8f97b9";
+  P.fillText("떡국을 맞으면 나이 +1 · 이동 둔화 · 기절 5초 후 하트 2칸 복귀", 600, 1728);
+
+  document.getElementById("status").innerHTML = "<b>완성</b> · PNG 저장 중…";
+  fetch("http://localhost:8130/save", {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: poster.toDataURL("image/png"),
+  })
+    .then(() => {
+      document.getElementById("status").innerHTML = "<b>저장 완료</b> · poster.png";
+    })
+    .catch(() => {
+      document.getElementById("status").innerHTML = "저장 서버에 연결하지 못했습니다.";
+    });
+}
+
+draw();
+</script>
+</body>
+</html>
