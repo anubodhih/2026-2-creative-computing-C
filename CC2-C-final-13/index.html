@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rabbit vs Turtle — The Rematch</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="app">
+    <div id="canvas-holder"></div>
+
+    <div id="titleOverlay" class="overlay">
+      <section class="card title-card">
+        <p class="eyebrow">2-PLAYER FOREST RACE</p>
+        <h1>
+          <span class="rabbit-text">RABBIT</span>
+          <span class="vs-text">VS</span>
+          <span class="turtle-text">TURTLE</span>
+        </h1>
+        <p class="subtitle">THE REMATCH · 숲속 500m 결승전</p>
+
+        <div class="controls-grid">
+          <div class="control-panel rabbit-panel">
+            <h2><span class="dot rabbit-dot"></span>PLAYER 1 · 토끼</h2>
+            <ul>
+              <li><kbd>W</kbd> 연타해서 달리기</li>
+              <li><kbd>A</kbd><kbd>D</kbd> 좌우 이동</li>
+              <li><kbd>S</kbd> 누르고 있으면 휴식</li>
+            </ul>
+            <p class="panel-note">빠르지만 에너지가 바닥나면 강제 휴식!</p>
+          </div>
+          <div class="control-panel turtle-panel">
+            <h2><span class="dot turtle-dot"></span>PLAYER 2 · 거북이</h2>
+            <ul>
+              <li><kbd>↑</kbd> 연타해서 달리기</li>
+              <li><kbd>←</kbd><kbd>→</kbd> 좌우 이동</li>
+              <li><kbd>↓</kbd> 껍질 방어 (특수)</li>
+              <li><kbd>Space</kbd> 토끼 5초 정지 (게임당 1회)</li>
+            </ul>
+            <p class="panel-note">느리지만 지치지 않는 꾸준함!</p>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button id="btnKeyboard" class="btn primary" type="button">2인 키보드 시작</button>
+        </div>
+        <p class="footnote">두 플레이어가 같은 키보드에서 동시에 조작합니다.</p>
+      </section>
+    </div>
+
+    <div id="resultOverlay" class="overlay hidden">
+      <section class="card result-card">
+        <p class="eyebrow">FINISH!</p>
+        <h2 id="resultTitle">토끼 승리!</h2>
+        <p id="resultSub" class="subtitle"></p>
+        <div id="resultStats" class="result-stats"></div>
+        <div class="button-row">
+          <button id="btnRestart" class="btn primary" type="button">다시 경주</button>
+          <button id="btnTitle" class="btn secondary" type="button">타이틀로</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </main>
+
+  <script src="libs/p5.min.js"></script>
+  <script src="obstacle.js"></script>
+  <script src="player.js"></script>
+  <script src="game.js"></script>
+  <script src="sketch.js"></script>
+</body>
+</html>
