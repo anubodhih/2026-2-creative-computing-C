@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나 졸업 할 수 있을까..?</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 타이틀 -->
+    <section id="screen-title" class="screen active">
+      <div class="title-wrap">
+        <p class="eyebrow">SEOUL INSTITUTE OF THE ARTS · 2026</p>
+        <h1 class="game-title">나 졸업 할 수<br />있을까..?</h1>
+        <p class="subtitle">전통놀이로 12학점 채우기</p>
+        <div class="name-row">
+          <label for="player-name">이름</label>
+          <input id="player-name" maxlength="8" value="김학점" autocomplete="off" />
+        </div>
+        <div class="title-actions">
+          <button id="btn-start" class="btn btn-primary">입학하기</button>
+          <button id="btn-continue" class="btn btn-ghost hidden">이어하기</button>
+        </div>
+        <p class="hint">웹캠이 필요합니다 · Chrome / Edge 권장 · 약 3~4분</p>
+        <div class="title-badge" aria-hidden="true">12<br /><small>학점</small></div>
+      </div>
+    </section>
+
+    <!-- 프롤로그 -->
+    <section id="screen-prologue" class="screen">
+      <div class="dialogue-box">
+        <div class="speaker" id="prologue-speaker">나</div>
+        <p id="prologue-text"></p>
+        <div class="dialogue-footer">
+          <span id="prologue-progress">1 / 6</span>
+          <button id="btn-prologue-next" class="btn btn-ghost">다음 →</button>
+        </div>
+      </div>
+      <button id="btn-skip-prologue" class="btn btn-text">건너뛰기</button>
+    </section>
+
+    <!-- 허브 -->
+    <section id="screen-hub" class="screen">
+      <header class="hub-header">
+        <div>
+          <p class="eyebrow" id="hub-eyebrow">2026학년도 2학기</p>
+          <h2>취득 학점 <span id="hub-credit">0</span> / 12</h2>
+        </div>
+        <div class="credit-meter" aria-label="학점 게이지">
+          <div id="hub-meter-fill"></div>
+        </div>
+      </header>
+
+      <div id="course-grid" class="course-grid"></div>
+
+      <footer class="hub-footer">
+        <p id="hub-hint">4과목을 모두 이수하면 졸업 심사를 받을 수 있습니다.</p>
+        <div class="hub-actions">
+          <button id="btn-graduate" class="btn btn-primary" disabled>졸업 심사</button>
+          <button id="btn-end-semester" class="btn btn-danger hidden">학기 종료</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- 수업 인트로 -->
+    <section id="screen-intro" class="screen">
+      <div class="intro-card">
+        <p class="eyebrow" id="intro-major"></p>
+        <h2 id="intro-class"></h2>
+        <p class="intro-prof" id="intro-prof"></p>
+        <p class="intro-line" id="intro-line"></p>
+        <div class="intro-instruction" id="intro-instruction"></div>
+        <button id="btn-class-start" class="btn btn-primary">수업 시작</button>
+      </div>
+    </section>
+
+    <!-- 게임 -->
+    <section id="screen-game" class="screen">
+      <div class="game-topbar">
+        <div id="game-title-label">제기차기</div>
+        <div class="round-dots" id="round-dots"></div>
+        <div id="game-round-label">1 / 5</div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="game-canvas" width="800" height="600"></canvas>
+
+        <div id="camera-preview" class="camera-preview">
+          <video id="webcam" autoplay playsinline muted width="640" height="480"></video>
+          <span>CAM</span>
+        </div>
+
+        <div id="loading-overlay" class="loading-overlay hidden">
+          <div class="spinner"></div>
+          <p id="loading-text">카메라 준비 중...</p>
+        </div>
+
+        <div id="error-overlay" class="loading-overlay hidden">
+          <p id="error-text"></p>
+          <div class="error-actions">
+            <button id="btn-retry-camera" class="btn btn-primary">다시 시도</button>
+            <button id="btn-error-hub" class="btn btn-ghost">허브로</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section id="screen-result" class="screen">
+      <div class="result-card">
+        <p class="eyebrow" id="result-major"></p>
+        <h2 id="result-class"></h2>
+        <div class="result-credit"><span id="result-score">0</span><small>/ 5 학점</small></div>
+        <p id="result-line"></p>
+        <button id="btn-result-hub" class="btn btn-primary">허브로</button>
+      </div>
+    </section>
+
+    <!-- 엔딩 -->
+    <section id="screen-ending" class="screen">
+      <div id="ending-content"></div>
+    </section>
+  </div>
+
+  <script src="libs/ml5.min.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/games/util.js"></script>
+  <script src="js/games/jegi.js"></script>
+  <script src="js/games/biseok.js"></script>
+  <script src="js/games/yut.js"></script>
+  <script src="js/games/alkkagi.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
