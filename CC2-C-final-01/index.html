@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#070a17" />
+  <title>서로를 띄우는 법 — 달빛을 나르는 토끼와 거북이</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="game-shell" aria-label="서로를 띄우는 법, 2인 협력 퍼즐 게임">
+    <div id="canvas-holder"></div>
+    <div id="loading" role="status">
+      <span class="loading-moon"></span>
+      <span>달빛을 불러오는 중…</span>
+    </div>
+  </main>
+
+  <!-- p5.js environment + ml5.js (optional hand-pose moonlight) -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js"></script>
+  <script src="https://unpkg.com/ml5@1.5.1/dist/ml5.min.js"></script>
+  <script src="sketch.js"></script>
+</body>
+</html>
